@@ -2,14 +2,34 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Work Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Work Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  
-  --color-background-primary: #0f131d;
-  --color-surface-dim: #0b0f19;
-  --color-surface-bright: #161b26;
-  --color-border-subtle: #242c3d;
-  --color-accent-blue: #3b82f6;
+
+  /* Colors: richer, higher contrast for readability */
+  --color-background-primary: #f7fbff;
+  --color-surface-dim: #ffffff;
+  --color-surface-bright: #f3f7fb;
+  --color-border-subtle: #cfe6f6;
+  --color-accent-blue: #0b69ff;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+
+  /* Typography helpers */
+  --font-size-base: 16px;
+  --line-height-base: 1.6;
+  --heading-weight: 600;
+}
+
+/* Extended palette */
+:root {
+  --color-primary: #0b69ff; /* deep blue */
+  --color-secondary: #06b6d4; /* cyan */
+  --color-accent-2: #7c3aed; /* violet */
+  --color-success: #10b981;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --color-muted: #94a3b8;
+  --color-surface-2: #ffffff;
 }
 
 @layer base {
@@ -18,13 +38,127 @@
   }
 
   body {
-    @apply bg-[#07162d] text-slate-100 font-sans antialiased;
+    background-color: var(--color-background-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-base);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
   #root {
     min-height: 100vh;
   }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--color-text-primary);
+    font-weight: var(--heading-weight);
+    line-height: 1.25;
+    margin-top: 0;
+  }
+
+  p, li {
+    color: var(--color-text-secondary);
+    font-size: 0.99rem;
+  }
+
+  a {
+    color: var(--color-accent-blue);
+    text-decoration: none;
+  }
+
+  a:focus, a:hover {
+    text-decoration: underline;
+    outline: none;
+  }
+
+  input, textarea, select, button {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: var(--line-height-base);
+  }
+
+/* Component helpers: buttons, badges, cards, table headers */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: linear-gradient(180deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 85%, black 5%));
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(11,105,255,0.12);
+}
+.btn-primary:hover { filter: brightness(1.03); }
+.btn-secondary {
+  background: linear-gradient(180deg, var(--color-secondary), color-mix(in srgb, var(--color-secondary) 85%, black 5%));
+  color: #ffffff;
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-primary);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  background: var(--color-surface-bright);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-subtle);
+}
+.badge--success { background: linear-gradient(90deg, rgba(16,185,129,0.12), rgba(16,185,129,0.06)); color: var(--color-success); }
+.badge--warning { background: linear-gradient(90deg, rgba(245,158,11,0.12), rgba(245,158,11,0.06)); color: var(--color-warning); }
+.badge--danger { background: linear-gradient(90deg, rgba(239,68,68,0.12), rgba(239,68,68,0.06)); color: var(--color-danger); }
+
+.card {
+  background: var(--color-surface-dim);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  box-shadow: 0 8px 24px rgba(15,23,42,0.06);
+}
+
+/* Module palette variants: deeper gradients with better text contrast */
+.module-palette-1 { --mp-accent: #0b69ff; background: linear-gradient(180deg, #f0f6ff 0%, #e3eeff 100%); border-left: 6px solid rgba(11,105,255,0.28); }
+.module-palette-2 { --mp-accent: #06b6d4; background: linear-gradient(180deg, #ecfaff 0%, #dff4f8 100%); border-left: 6px solid rgba(6,182,212,0.28); }
+.module-palette-3 { --mp-accent: #7c3aed; background: linear-gradient(180deg, #f4ebff 0%, #ede9f6 100%); border-left: 6px solid rgba(124,58,237,0.24); }
+.module-palette-4 { --mp-accent: #10b981; background: linear-gradient(180deg, #ecfdf5 0%, #dffcf0 100%); border-left: 6px solid rgba(16,185,129,0.28); }
+.module-palette-5 { --mp-accent: #f59e0b; background: linear-gradient(180deg, #fffbeb 0%, #fef3e2 100%); border-left: 6px solid rgba(245,158,11,0.24); }
+.module-palette-6 { --mp-accent: #ef4444; background: linear-gradient(180deg, #fef2f2 0%, #fde8e8 100%); border-left: 6px solid rgba(239,68,68,0.24); }
+
+.module-palette-1 .module-accent, .module-palette-2 .module-accent, .module-palette-3 .module-accent, .module-palette-4 .module-accent, .module-palette-5 .module-accent, .module-palette-6 .module-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.module-accent-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--mp-accent);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+.table thead th {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 6%, transparent 94%), transparent 100%);
+  color: var(--color-text-primary);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.nav-link:hover { color: var(--color-primary); text-decoration: underline; }
 }
 
 .landing-shell {
@@ -122,12 +256,10 @@
 .hero-beacon circle:nth-child(2) {
   transform-box: fill-box;
   transform-origin: center;
-  animation: beaconPulse 2.4s ease-out infinite;
 }
 
 .hero-console {
-  animation: consoleFloat 7s ease-in-out infinite;
-  will-change: transform;
+  will-change: auto;
 }
 
 .hero-particles span,
@@ -155,68 +287,10 @@
   inset: 5px;
   border-radius: 9999px;
   background: conic-gradient(from 0deg, rgba(125, 211, 252, 0), rgba(125, 211, 252, 0.75), rgba(125, 211, 252, 0));
-  animation: radarSweep 2.4s linear infinite;
 }
 
 .hero-bars span {
-  animation: barLift 2.8s ease-in-out infinite;
-}
-
-.loading-grid {
-  background-image:
-    linear-gradient(rgba(125, 211, 252, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(125, 211, 252, 0.08) 1px, transparent 1px);
-  background-size: 72px 72px;
-  animation: gridDrift 12s linear infinite;
-}
-
-.loading-routes path {
-  stroke-dasharray: 16 18;
-  animation: routeFlow 4.8s linear infinite;
-}
-
-.loading-routes path:nth-child(2) {
-  animation-duration: 6.2s;
-  animation-direction: reverse;
-}
-
-.loading-routes path:nth-child(3) {
-  animation-duration: 5.6s;
-}
-
-.loading-node circle:nth-child(2) {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: beaconPulse 2s ease-out infinite;
-}
-
-.loading-orbit {
-  position: relative;
-  overflow: hidden;
-}
-
-.loading-orbit::before,
-.loading-orbit::after {
-  content: "";
-  position: absolute;
-  border-radius: 9999px;
-}
-
-.loading-orbit::before {
-  inset: 7px;
-  border: 1px solid rgba(125, 211, 252, 0.25);
-}
-
-.loading-orbit::after {
-  inset: 4px;
-  background: conic-gradient(from 0deg, transparent 0 52%, rgba(125, 211, 252, 0.9) 60%, transparent 72%);
-  animation: radarSweep 1.7s linear infinite;
-}
-
-.loading-progress {
-  width: 100%;
-  transform-origin: left;
-  animation: progressLoad 2.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: none;
 }
 
 .page-visual-grid {
@@ -407,13 +481,6 @@
   to { background-position: 72px 72px; }
 }
 
-@keyframes progressLoad {
-  0% { transform: scaleX(0.08); }
-  45% { transform: scaleX(0.58); }
-  76% { transform: scaleX(0.82); }
-  100% { transform: scaleX(1); }
-}
-
 @keyframes ribbonSweep {
   0%, 100% { background-position: 0% 20%, 100% 70%, 50% 50%, 50% 50%; }
   50% { background-position: 100% 70%, 0% 30%, 50% 50%, 50% 50%; }
@@ -448,10 +515,18 @@
   .hero-console,
   .hero-radar::after,
   .hero-bars span,
-  .loading-routes path,
-  .loading-node circle:nth-child(2),
-  .loading-orbit::after,
   .page-visual-grid,
+  .situation-route,
+  .situation-pulse,
+  .risk-card-enter,
+  .risk-dynamic-card,
+  .risk-dynamic-card::before,
+  .risk-event-card::before,
+  .risk-meter-line,
+  .risk-glass-card::after,
+  .risk-visual-point,
+  .risk-impact-card,
+  .risk-insight-card,
   .section-scanline,
   .section-meter,
   .hero-particles span,
@@ -481,6 +556,1479 @@
   border-radius: 4px;
 }
 
+.light-platform {
+  color: #0f172a;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(59, 130, 246, 0.08), transparent 26%),
+    linear-gradient(180deg, #f8fafc 0%, #eef4fb 100%);
+}
+
+.light-platform [class*="bg-[#0b0f19"],
+.light-platform [class*="bg-[#0f131d"],
+.light-platform [class*="bg-[#161b26"],
+.light-platform [class*="bg-[#111827"],
+.light-platform [class*="bg-[#071426"],
+.light-platform [class*="bg-[#08192d"],
+.light-platform [class*="bg-[#06101f"],
+.light-platform [class*="bg-[#0b1322"],
+.light-platform [class*="bg-[#08111f"],
+.light-platform [class*="bg-[#050b16"],
+.light-platform [class*="bg-[#0c1f37"],
+.light-platform [class*="bg-[#07192f"],
+.light-platform [class*="bg-[#0b2747"],
+.light-platform [class*="bg-[#173253"] {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
+
+.light-platform [class*="bg-[linear-gradient"],
+.light-platform [class*="bg-[radial-gradient"] {
+  background-image: linear-gradient(180deg, #f8fafc 0%, #edf4fb 100%) !important;
+}
+
+.light-platform [class*="bg-slate-950"],
+.light-platform [class*="bg-slate-900"] {
+  background-color: #f8fafc !important;
+}
+
+.light-platform [class*="border-[#242c3d"],
+.light-platform [class*="border-[#26374f"],
+.light-platform [class*="border-[#2a4d77"] {
+  border-color: #dbe5f0 !important;
+}
+
+.light-platform [class*="text-white"]:not([class*="bg-blue"]):not([class*="bg-sky"]):not([class*="bg-emerald"]):not([class*="bg-red"]):not([class*="bg-rose"]):not([class*="bg-amber"]) {
+  color: #0f172a !important;
+}
+
+.light-platform [class*="text-slate-100"],
+.light-platform [class*="text-slate-200"],
+.light-platform [class*="text-slate-300"] {
+  color: #1e293b !important;
+}
+
+.light-platform [class*="text-slate-400"],
+.light-platform [class*="text-slate-500"] {
+  color: #475569 !important;
+}
+
+.light-platform input,
+.light-platform select,
+.light-platform textarea {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.light-platform input::placeholder,
+.light-platform textarea::placeholder {
+  color: #64748b !important;
+}
+
+.light-platform .map-mesh {
+  opacity: 0.18;
+  background-image: radial-gradient(circle at 2px 2px, #cbd5e1 1px, transparent 0);
+}
+
+.light-platform .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+/* Absolute final guard: white or pale surfaces always use dark text. */
+.light-platform [class*="bg-white"],
+.light-platform [class*="bg-slate-50"],
+.light-platform [class*="bg-slate-100"],
+.light-platform [class*="bg-gray-50"],
+.light-platform [class*="bg-gray-100"],
+.light-platform [class*="bg-zinc-50"],
+.light-platform [class*="bg-zinc-100"],
+.light-platform [class*="bg-neutral-50"],
+.light-platform [class*="bg-neutral-100"],
+.light-platform [class*="bg-blue-50"],
+.light-platform [class*="bg-sky-50"],
+.light-platform [class*="bg-cyan-50"],
+.light-platform [class*="bg-emerald-50"],
+.light-platform [class*="bg-green-50"],
+.light-platform [class*="bg-amber-50"],
+.light-platform [class*="bg-yellow-50"],
+.light-platform [class*="bg-red-50"],
+.light-platform [class*="bg-rose-50"],
+.light-platform [class*="bg-indigo-50"],
+.light-platform [class*="bg-purple-50"],
+.light-platform [class*="bg-white"] *,
+.light-platform [class*="bg-slate-50"] *,
+.light-platform [class*="bg-slate-100"] *,
+.light-platform [class*="bg-gray-50"] *,
+.light-platform [class*="bg-gray-100"] *,
+.light-platform [class*="bg-zinc-50"] *,
+.light-platform [class*="bg-zinc-100"] *,
+.light-platform [class*="bg-neutral-50"] *,
+.light-platform [class*="bg-neutral-100"] *,
+.light-platform [class*="bg-blue-50"] *,
+.light-platform [class*="bg-sky-50"] *,
+.light-platform [class*="bg-cyan-50"] *,
+.light-platform [class*="bg-emerald-50"] *,
+.light-platform [class*="bg-green-50"] *,
+.light-platform [class*="bg-amber-50"] *,
+.light-platform [class*="bg-yellow-50"] *,
+.light-platform [class*="bg-red-50"] *,
+.light-platform [class*="bg-rose-50"] *,
+.light-platform [class*="bg-indigo-50"] *,
+.light-platform [class*="bg-purple-50"] * {
+  color: #0f172a !important;
+}
+
+/* Absolute last override for the supply-chain network canvas. */
+.light-platform .supply-graph-canvas,
+.light-platform .supply-graph-canvas > div {
+  background: #f8fbff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.light-platform .supply-graph-canvas [class*="grid-cols-6"],
+.light-platform .supply-graph-canvas [class*="grid-cols-6"] > div {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.light-platform .supply-graph-canvas [class*="grid-cols-6"] > div {
+  border-color: rgba(203, 213, 225, 0.7) !important;
+}
+
+.light-platform .supply-graph-canvas [class*="grid-cols-6"] [class*="rounded-full"] {
+  background: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06) !important;
+}
+
+.light-platform .supply-graph-canvas div:not([class*="rounded-2xl"]):not([class*="rounded-xl"]):not([class*="rounded-full"]) {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.light-platform .supply-graph-canvas button {
+  background-image: none !important;
+}
+
+.light-platform .supply-graph-canvas .supply-graph-grid {
+  background-color: #f8fbff !important;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.16) 1px, transparent 1px) !important;
+  background-size: 28px 28px !important;
+}
+
+.light-platform .supply-filter-panel,
+.light-platform .supply-filter-panel * {
+  color: #0f172a !important;
+}
+
+.light-platform .supply-filter-panel button {
+  color: #1e293b !important;
+}
+
+.light-platform .supply-filter-panel button[class*="bg-white"],
+.light-platform .supply-filter-panel button[class*="bg-slate"] {
+  color: #1e293b !important;
+}
+
+.light-platform .supply-filter-panel button[class*="bg-red"],
+.light-platform .supply-filter-panel button[class*="bg-rose"] {
+  color: #991b1b !important;
+}
+
+.light-platform .supply-filter-panel button[class*="bg-amber"],
+.light-platform .supply-filter-panel button[class*="bg-yellow"] {
+  color: #92400e !important;
+}
+
+.light-platform .supply-filter-panel button:hover {
+  color: #1d4ed8 !important;
+}
+
+.light-platform .supply-graph-canvas-dark,
+.light-platform .supply-graph-canvas-dark > div {
+  background: #171b22 !important;
+  background-image: none !important;
+}
+
+.light-platform .supply-graph-canvas-dark [class*="grid-cols-6"],
+.light-platform .supply-graph-canvas-dark [class*="grid-cols-6"] > div {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Final supply graph cleanup: keep the network canvas flat and readable. */
+.light-platform .supply-graph-canvas,
+.light-platform .supply-graph-canvas > div,
+.light-platform .supply-graph-canvas svg {
+  background-color: #f8fbff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.light-platform .supply-graph-canvas div:not(button div):not([class*="rounded-2xl"]):not([class*="rounded-xl"]) {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.light-platform .supply-graph-canvas [class*="grid-cols-6"] > div {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.light-platform .supply-graph-canvas [class*="grid-cols-6"] [class*="rounded-full"] {
+  background: rgba(255, 255, 255, 0.92) !important;
+  background-image: none !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06) !important;
+}
+
+.light-platform .supply-graph-canvas button {
+  background-image: none !important;
+}
+
+.supply-risk-flow {
+  stroke-dasharray: 12 10;
+  animation: supplyRiskFlow 1.25s linear infinite;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.45));
+}
+
+.supply-node-pulse {
+  animation: supplyNodePulse 1.8s ease-in-out infinite;
+}
+
+.light-platform .supply-graph-canvas,
+.light-platform .supply-graph-canvas div:not([class*="rounded-2xl"]):not([class*="rounded-xl"]):not([class*="rounded-full"]) {
+  background-image: none !important;
+  box-shadow: none;
+}
+
+.light-platform .supply-graph-canvas [class*="border-r"] {
+  background: rgba(248, 250, 252, 0.45) !important;
+}
+
+@keyframes supplyRiskFlow {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+@keyframes supplyNodePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.18), 0 18px 36px rgba(15, 23, 42, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.1), 0 22px 44px rgba(239, 68, 68, 0.18);
+  }
+}
+
+/* Final coordinated palette pass. Keep the UI colorful, but calm and readable. */
+.light-platform {
+  --ui-ink: #102033;
+  --ui-muted: #526579;
+  --ui-border: #bfd4e4;
+  --ui-blue: #1f5fae;
+  --ui-cyan: #0f8fa3;
+  --ui-green: #17826a;
+  --ui-amber: #b7791f;
+  --ui-rose: #b94a5a;
+  --ui-violet: #6d5aa8;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(31, 95, 174, 0.12), transparent 28%),
+    radial-gradient(circle at 88% 10%, rgba(23, 130, 106, 0.1), transparent 26%),
+    linear-gradient(180deg, #f5f9fc 0%, #edf5f8 48%, #f7faf8 100%) !important;
+  color: var(--ui-ink) !important;
+}
+
+.light-platform :is(section, article, aside, div):not(.auth-view):not(.auth-view *):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]) {
+  --card-accent: var(--ui-blue);
+  --card-start: #f2f7fc;
+  --card-mid: #fbfdff;
+  --card-end: #e3eef7;
+  background-color: var(--card-start) !important;
+  background-image:
+    linear-gradient(140deg, var(--card-start) 0%, var(--card-mid) 54%, var(--card-end) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--card-accent) 14%, transparent 86%), transparent 44%) !important;
+  border-color: color-mix(in srgb, var(--card-accent) 24%, var(--ui-border) 76%) !important;
+  box-shadow: 0 12px 30px rgba(16, 32, 51, 0.075) !important;
+}
+
+.light-platform :is(section, article, aside, div):not(.auth-view):not(.auth-view *):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(2n) {
+  --card-accent: var(--ui-cyan);
+  --card-start: #eff9fa;
+  --card-end: #dff0f2;
+}
+
+.light-platform :is(section, article, aside, div):not(.auth-view):not(.auth-view *):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(3n) {
+  --card-accent: var(--ui-green);
+  --card-start: #f0f8f3;
+  --card-end: #deeee4;
+}
+
+.light-platform :is(section, article, aside, div):not(.auth-view):not(.auth-view *):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(4n) {
+  --card-accent: var(--ui-amber);
+  --card-start: #fbf7ee;
+  --card-end: #f1e5cd;
+}
+
+.light-platform :is(section, article, aside, div):not(.auth-view):not(.auth-view *):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(5n) {
+  --card-accent: var(--ui-rose);
+  --card-start: #fbf2f3;
+  --card-end: #f0dadd;
+}
+
+.light-platform :is(section, article, aside, div):not(.auth-view):not(.auth-view *):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(6n) {
+  --card-accent: var(--ui-violet);
+  --card-start: #f5f3fb;
+  --card-end: #e5e1f2;
+}
+
+.light-platform .auth-view {
+  min-height: 100vh;
+  background:
+    linear-gradient(112deg, rgba(9, 25, 44, 0.92) 0%, rgba(12, 42, 68, 0.88) 52%, rgba(239, 246, 248, 0.96) 52%, rgba(247, 251, 252, 0.98) 100%) !important;
+  color: #f8fbff !important;
+}
+
+.light-platform .auth-backdrop {
+  background:
+    linear-gradient(90deg, rgba(7, 20, 37, 0.88) 0%, rgba(11, 38, 63, 0.76) 48%, rgba(245, 250, 252, 0.78) 100%) !important;
+}
+
+.light-platform .auth-hero,
+.light-platform .auth-hero * {
+  color: #f8fbff !important;
+}
+
+.light-platform .auth-kicker {
+  background: rgba(56, 189, 248, 0.14) !important;
+  border-color: rgba(125, 211, 252, 0.34) !important;
+  color: #bae6fd !important;
+}
+
+.light-platform .auth-title {
+  color: #ffffff !important;
+  text-shadow: 0 12px 36px rgba(0, 0, 0, 0.32);
+}
+
+.light-platform .auth-title span {
+  color: #7dd3fc !important;
+}
+
+.light-platform .auth-subtitle {
+  color: #d7e6ef !important;
+}
+
+.light-platform .auth-panel-wrap {
+  background: rgba(239, 247, 250, 0.82) !important;
+  box-shadow: -32px 0 80px rgba(16, 32, 51, 0.18) !important;
+}
+
+.light-platform .auth-card {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(241, 248, 250, 0.95)) !important;
+  border-color: rgba(148, 180, 202, 0.42) !important;
+  box-shadow: 0 28px 70px rgba(16, 32, 51, 0.18) !important;
+  color: var(--ui-ink) !important;
+}
+
+.light-platform .auth-card *,
+.light-platform .auth-card label,
+.light-platform .auth-card p,
+.light-platform .auth-card span {
+  color: var(--ui-ink) !important;
+}
+
+.light-platform .auth-card label {
+  color: var(--ui-muted) !important;
+}
+
+.light-platform .auth-card input {
+  background: #ffffff !important;
+  border-color: #c9d9e5 !important;
+  color: var(--ui-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.light-platform .auth-card input::placeholder {
+  color: #8798a8 !important;
+}
+
+.light-platform .auth-primary-button,
+.light-platform .auth-primary-button *,
+.light-platform button.auth-primary-button,
+.light-platform button.auth-primary-button * {
+  background: linear-gradient(135deg, #1f5fae 0%, #0f8fa3 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 16px 32px rgba(31, 95, 174, 0.28) !important;
+}
+
+.light-platform .auth-primary-button:hover {
+  filter: brightness(1.04);
+}
+
+.light-platform button[class*="bg-blue-600"]:not(.auth-primary-button),
+.light-platform button[class*="bg-sky-600"]:not(.auth-primary-button),
+.light-platform a[class*="bg-blue-600"],
+.light-platform a[class*="bg-sky-600"] {
+  background: linear-gradient(135deg, #1f5fae 0%, #2878bd 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.light-platform button[class*="bg-blue-600"]:not(.auth-primary-button) *,
+.light-platform button[class*="bg-sky-600"]:not(.auth-primary-button) *,
+.light-platform a[class*="bg-blue-600"] *,
+.light-platform a[class*="bg-sky-600"] * {
+  color: #ffffff !important;
+}
+
+/* Colored card surfaces: keep every card visually tinted instead of plain white. */
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]) {
+  --card-accent: #2563eb;
+  --card-start: #eff6ff;
+  --card-mid: #ffffff;
+  --card-end: #dbeafe;
+  background-color: var(--card-start) !important;
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--card-start) 88%, white 12%) 0%, var(--card-mid) 48%, var(--card-end) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--card-accent) 20%, transparent 80%), transparent 42%) !important;
+  border-color: color-mix(in srgb, var(--card-accent) 26%, #cbd5e1 74%) !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"])::before {
+  border-radius: inherit;
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(2n) {
+  --card-accent: #0891b2;
+  --card-start: #ecfeff;
+  --card-end: #cffafe;
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(3n) {
+  --card-accent: #059669;
+  --card-start: #ecfdf5;
+  --card-end: #d1fae5;
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(4n) {
+  --card-accent: #d97706;
+  --card-start: #fffbeb;
+  --card-end: #fde68a;
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(5n) {
+  --card-accent: #dc2626;
+  --card-start: #fff1f2;
+  --card-end: #fecdd3;
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):nth-of-type(6n) {
+  --card-accent: #7c3aed;
+  --card-start: #f5f3ff;
+  --card-end: #ddd6fe;
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]) > * {
+  position: relative;
+  z-index: 1;
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):not(.risk-event-card):not(.risk-dynamic-card):not(.tech-panel):not(.tech-mini-card):not(.tech-risk-card) {
+  position: relative;
+  overflow: hidden;
+}
+
+.light-platform :is(section, article, aside, div):not(button):not([role="button"]):not(input):not(select):not(textarea)[class*="rounded"][class*="border"]:is([class*=" p-"], [class*=" px-"], [class*=" py-"], [class*="overflow-hidden"], [class*="shadow"]):not(.risk-event-card):not(.risk-dynamic-card):not(.tech-panel):not(.tech-mini-card):not(.tech-risk-card)::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--card-accent), color-mix(in srgb, var(--card-accent) 55%, white 45%));
+  pointer-events: none;
+}
+
+.light-platform :is(button, a, input, select, textarea, table, thead, tbody, tr, th, td)[class*="rounded"][class*="border"] {
+  background-image: none !important;
+  box-shadow: none;
+}
+
+.light-platform [class*="rounded-full"][class*="border"] {
+  background-image: none !important;
+}
+
+.light-platform [class*="rounded-full"][class*="border"]::after {
+  content: none !important;
+}
+
+/* EOF visual refresh: richer palette, high contrast text, no pale buttons. */
+.light-platform,
+.light-platform body {
+  color: #111827 !important;
+  background:
+    radial-gradient(circle at 8% 8%, rgba(14, 165, 233, 0.16), transparent 24%),
+    radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.14), transparent 22%),
+    radial-gradient(circle at 72% 92%, rgba(245, 158, 11, 0.13), transparent 24%),
+    linear-gradient(180deg, #f7fbff 0%, #eef6f8 52%, #f8fafc 100%) !important;
+}
+
+.light-platform [class*="text-white"],
+.light-platform [class*="text-slate-50"],
+.light-platform [class*="text-slate-100"],
+.light-platform [class*="text-slate-200"],
+.light-platform [class*="text-slate-300"],
+.light-platform [class*="text-slate-400"],
+.light-platform [class*="text-slate-500"],
+.light-platform [class*="text-gray-400"],
+.light-platform [class*="text-gray-500"] {
+  color: #1f2937 !important;
+}
+
+.light-platform button,
+.light-platform a {
+  color: #111827 !important;
+}
+
+.light-platform button *,
+.light-platform a * {
+  color: inherit !important;
+}
+
+.light-platform button[class*="bg-blue"],
+.light-platform a[class*="bg-blue"] {
+  background-color: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-sky"],
+.light-platform a[class*="bg-sky"],
+.light-platform button[class*="bg-cyan"],
+.light-platform a[class*="bg-cyan"] {
+  background-color: #cffafe !important;
+  border-color: #67e8f9 !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-emerald"],
+.light-platform a[class*="bg-emerald"],
+.light-platform button[class*="bg-green"],
+.light-platform a[class*="bg-green"] {
+  background-color: #d1fae5 !important;
+  border-color: #6ee7b7 !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-amber"],
+.light-platform a[class*="bg-amber"],
+.light-platform button[class*="bg-yellow"],
+.light-platform a[class*="bg-yellow"] {
+  background-color: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-red"],
+.light-platform a[class*="bg-red"],
+.light-platform button[class*="bg-rose"],
+.light-platform a[class*="bg-rose"] {
+  background-color: #ffe4e6 !important;
+  border-color: #fda4af !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-indigo"],
+.light-platform a[class*="bg-indigo"],
+.light-platform button[class*="bg-purple"],
+.light-platform a[class*="bg-purple"] {
+  background-color: #e0e7ff !important;
+  border-color: #a5b4fc !important;
+  color: #0f172a !important;
+}
+
+/* Final visual refresh: richer business palette with readable text. */
+.light-platform,
+.light-platform body {
+  color: #111827 !important;
+  background:
+    radial-gradient(circle at 8% 8%, rgba(14, 165, 233, 0.16), transparent 24%),
+    radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.14), transparent 22%),
+    radial-gradient(circle at 72% 92%, rgba(245, 158, 11, 0.13), transparent 24%),
+    linear-gradient(180deg, #f7fbff 0%, #eef6f8 52%, #f8fafc 100%) !important;
+}
+
+.light-platform [class*="bg-white"] {
+  background-color: #ffffff !important;
+  border-color: #d8e4ee !important;
+}
+
+.light-platform [class*="bg-slate-50"],
+.light-platform [class*="bg-gray-50"],
+.light-platform [class*="bg-zinc-50"],
+.light-platform [class*="bg-neutral-50"] {
+  background-color: #f3f8fb !important;
+}
+
+.light-platform [class*="bg-slate-100"],
+.light-platform [class*="bg-gray-100"],
+.light-platform [class*="bg-zinc-100"],
+.light-platform [class*="bg-neutral-100"] {
+  background-color: #eaf2f6 !important;
+}
+
+.light-platform [class*="text-white"],
+.light-platform [class*="text-slate-50"],
+.light-platform [class*="text-slate-100"],
+.light-platform [class*="text-slate-200"],
+.light-platform [class*="text-slate-300"],
+.light-platform [class*="text-slate-400"],
+.light-platform [class*="text-slate-500"],
+.light-platform [class*="text-gray-400"],
+.light-platform [class*="text-gray-500"] {
+  color: #1f2937 !important;
+}
+
+.light-platform [class*="text-blue-400"],
+.light-platform [class*="text-blue-500"],
+.light-platform [class*="text-blue-600"],
+.light-platform [class*="text-sky-400"],
+.light-platform [class*="text-sky-500"],
+.light-platform [class*="text-sky-600"] {
+  color: #075985 !important;
+}
+
+.light-platform [class*="text-emerald-300"],
+.light-platform [class*="text-emerald-400"],
+.light-platform [class*="text-emerald-500"],
+.light-platform [class*="text-emerald-600"],
+.light-platform [class*="text-green-400"],
+.light-platform [class*="text-green-500"],
+.light-platform [class*="text-green-600"] {
+  color: #047857 !important;
+}
+
+.light-platform [class*="text-amber-300"],
+.light-platform [class*="text-amber-400"],
+.light-platform [class*="text-amber-500"],
+.light-platform [class*="text-amber-600"],
+.light-platform [class*="text-yellow-500"] {
+  color: #92400e !important;
+}
+
+.light-platform [class*="text-red-300"],
+.light-platform [class*="text-red-400"],
+.light-platform [class*="text-red-500"],
+.light-platform [class*="text-red-600"],
+.light-platform [class*="text-rose-400"],
+.light-platform [class*="text-rose-500"],
+.light-platform [class*="text-rose-600"] {
+  color: #be123c !important;
+}
+
+.light-platform button,
+.light-platform a {
+  color: #111827 !important;
+}
+
+.light-platform button[class*="bg-blue"],
+.light-platform a[class*="bg-blue"] {
+  background-color: #dbeafe !important;
+  border-color: #93c5fd !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-sky"],
+.light-platform a[class*="bg-sky"],
+.light-platform button[class*="bg-cyan"],
+.light-platform a[class*="bg-cyan"] {
+  background-color: #cffafe !important;
+  border-color: #67e8f9 !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-emerald"],
+.light-platform a[class*="bg-emerald"],
+.light-platform button[class*="bg-green"],
+.light-platform a[class*="bg-green"] {
+  background-color: #d1fae5 !important;
+  border-color: #6ee7b7 !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-amber"],
+.light-platform a[class*="bg-amber"],
+.light-platform button[class*="bg-yellow"],
+.light-platform a[class*="bg-yellow"] {
+  background-color: #fef3c7 !important;
+  border-color: #fcd34d !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-red"],
+.light-platform a[class*="bg-red"],
+.light-platform button[class*="bg-rose"],
+.light-platform a[class*="bg-rose"] {
+  background-color: #ffe4e6 !important;
+  border-color: #fda4af !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-indigo"],
+.light-platform a[class*="bg-indigo"],
+.light-platform button[class*="bg-purple"],
+.light-platform a[class*="bg-purple"] {
+  background-color: #e0e7ff !important;
+  border-color: #a5b4fc !important;
+  color: #0f172a !important;
+}
+
+.light-platform button *,
+.light-platform a * {
+  color: inherit !important;
+}
+
+.light-platform input,
+.light-platform select,
+.light-platform textarea {
+  background-color: #ffffff !important;
+  border-color: #b8c7d6 !important;
+  color: #111827 !important;
+}
+
+.light-platform input::placeholder,
+.light-platform textarea::placeholder {
+  color: #4b5563 !important;
+}
+
+/* Final button/readability guard: light platform never uses pale button text. */
+.light-platform button,
+.light-platform a,
+.light-platform button *,
+.light-platform a * {
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-blue"],
+.light-platform button[class*="bg-sky"],
+.light-platform button[class*="bg-cyan"],
+.light-platform button[class*="bg-emerald"],
+.light-platform button[class*="bg-green"],
+.light-platform button[class*="bg-amber"],
+.light-platform button[class*="bg-yellow"],
+.light-platform button[class*="bg-red"],
+.light-platform button[class*="bg-rose"],
+.light-platform button[class*="bg-indigo"],
+.light-platform a[class*="bg-blue"],
+.light-platform a[class*="bg-sky"],
+.light-platform a[class*="bg-cyan"],
+.light-platform a[class*="bg-emerald"],
+.light-platform a[class*="bg-green"],
+.light-platform a[class*="bg-amber"],
+.light-platform a[class*="bg-yellow"],
+.light-platform a[class*="bg-red"],
+.light-platform a[class*="bg-rose"],
+.light-platform a[class*="bg-indigo"] {
+  background-color: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #0f172a !important;
+}
+
+/* Absolute final guard: white or pale surfaces always use dark text. */
+.light-platform [class*="bg-white"],
+.light-platform [class*="bg-slate-50"],
+.light-platform [class*="bg-slate-100"],
+.light-platform [class*="bg-gray-50"],
+.light-platform [class*="bg-gray-100"],
+.light-platform [class*="bg-zinc-50"],
+.light-platform [class*="bg-zinc-100"],
+.light-platform [class*="bg-neutral-50"],
+.light-platform [class*="bg-neutral-100"],
+.light-platform [class*="bg-blue-50"],
+.light-platform [class*="bg-sky-50"],
+.light-platform [class*="bg-cyan-50"],
+.light-platform [class*="bg-emerald-50"],
+.light-platform [class*="bg-green-50"],
+.light-platform [class*="bg-amber-50"],
+.light-platform [class*="bg-yellow-50"],
+.light-platform [class*="bg-red-50"],
+.light-platform [class*="bg-rose-50"],
+.light-platform [class*="bg-indigo-50"],
+.light-platform [class*="bg-purple-50"],
+.light-platform [class*="bg-white"] *,
+.light-platform [class*="bg-slate-50"] *,
+.light-platform [class*="bg-slate-100"] *,
+.light-platform [class*="bg-gray-50"] *,
+.light-platform [class*="bg-gray-100"] *,
+.light-platform [class*="bg-zinc-50"] *,
+.light-platform [class*="bg-zinc-100"] *,
+.light-platform [class*="bg-neutral-50"] *,
+.light-platform [class*="bg-neutral-100"] *,
+.light-platform [class*="bg-blue-50"] *,
+.light-platform [class*="bg-sky-50"] *,
+.light-platform [class*="bg-cyan-50"] *,
+.light-platform [class*="bg-emerald-50"] *,
+.light-platform [class*="bg-green-50"] *,
+.light-platform [class*="bg-amber-50"] *,
+.light-platform [class*="bg-yellow-50"] *,
+.light-platform [class*="bg-red-50"] *,
+.light-platform [class*="bg-rose-50"] *,
+.light-platform [class*="bg-indigo-50"] *,
+.light-platform [class*="bg-purple-50"] * {
+  color: #0f172a !important;
+}
+
+/* Final white/light surface readability guard. White or pale backgrounds must use dark text. */
+.light-platform [class*="bg-white"],
+.light-platform [class*="bg-slate-50"],
+.light-platform [class*="bg-slate-100"],
+.light-platform [class*="bg-gray-50"],
+.light-platform [class*="bg-gray-100"],
+.light-platform [class*="bg-zinc-50"],
+.light-platform [class*="bg-zinc-100"],
+.light-platform [class*="bg-neutral-50"],
+.light-platform [class*="bg-neutral-100"],
+.light-platform [class*="bg-blue-50"],
+.light-platform [class*="bg-sky-50"],
+.light-platform [class*="bg-cyan-50"],
+.light-platform [class*="bg-emerald-50"],
+.light-platform [class*="bg-green-50"],
+.light-platform [class*="bg-amber-50"],
+.light-platform [class*="bg-yellow-50"],
+.light-platform [class*="bg-red-50"],
+.light-platform [class*="bg-rose-50"],
+.light-platform [class*="bg-indigo-50"],
+.light-platform [class*="bg-purple-50"] {
+  color: #0f172a !important;
+}
+
+.light-platform [class*="bg-white"] *,
+.light-platform [class*="bg-slate-50"] *,
+.light-platform [class*="bg-slate-100"] *,
+.light-platform [class*="bg-gray-50"] *,
+.light-platform [class*="bg-gray-100"] *,
+.light-platform [class*="bg-zinc-50"] *,
+.light-platform [class*="bg-zinc-100"] *,
+.light-platform [class*="bg-neutral-50"] *,
+.light-platform [class*="bg-neutral-100"] *,
+.light-platform [class*="bg-blue-50"] *,
+.light-platform [class*="bg-sky-50"] *,
+.light-platform [class*="bg-cyan-50"] *,
+.light-platform [class*="bg-emerald-50"] *,
+.light-platform [class*="bg-green-50"] *,
+.light-platform [class*="bg-amber-50"] *,
+.light-platform [class*="bg-yellow-50"] *,
+.light-platform [class*="bg-red-50"] *,
+.light-platform [class*="bg-rose-50"] *,
+.light-platform [class*="bg-indigo-50"] *,
+.light-platform [class*="bg-purple-50"] * {
+  color: #0f172a !important;
+}
+
+/* Final readability pass: no pale text in the light platform. */
+.light-platform .text-white,
+.light-platform [class*="text-white"],
+.light-platform [class*="text-slate-50"],
+.light-platform [class*="text-slate-100"],
+.light-platform [class*="text-slate-200"],
+.light-platform [class*="text-slate-300"],
+.light-platform [class*="text-slate-400"],
+.light-platform [class*="text-slate-500"] {
+  color: #0f172a !important;
+}
+
+.light-platform [class*="text-blue-50"],
+.light-platform [class*="text-blue-100"],
+.light-platform [class*="text-sky-50"],
+.light-platform [class*="text-sky-100"],
+.light-platform [class*="text-sky-200"],
+.light-platform [class*="text-emerald-50"],
+.light-platform [class*="text-emerald-100"],
+.light-platform [class*="text-amber-50"],
+.light-platform [class*="text-amber-100"],
+.light-platform [class*="text-red-50"],
+.light-platform [class*="text-red-100"],
+.light-platform [class*="text-rose-50"],
+.light-platform [class*="text-rose-100"],
+.light-platform [class*="text-indigo-50"],
+.light-platform [class*="text-indigo-100"] {
+  color: #0f172a !important;
+}
+
+.light-platform [class*="bg-blue-600"],
+.light-platform [class*="bg-blue-500"],
+.light-platform [class*="bg-sky-600"],
+.light-platform [class*="bg-sky-500"],
+.light-platform [class*="bg-emerald-600"],
+.light-platform [class*="bg-emerald-500"],
+.light-platform [class*="bg-red-600"],
+.light-platform [class*="bg-red-500"],
+.light-platform [class*="bg-rose-600"],
+.light-platform [class*="bg-rose-500"],
+.light-platform [class*="bg-amber-600"],
+.light-platform [class*="bg-amber-500"],
+.light-platform [class*="bg-indigo-600"],
+.light-platform [class*="bg-indigo-500"] {
+  background-color: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #0f172a !important;
+}
+
+.light-platform [class*="bg-blue-600"] *,
+.light-platform [class*="bg-blue-500"] *,
+.light-platform [class*="bg-sky-600"] *,
+.light-platform [class*="bg-sky-500"] *,
+.light-platform [class*="bg-emerald-600"] *,
+.light-platform [class*="bg-emerald-500"] *,
+.light-platform [class*="bg-red-600"] *,
+.light-platform [class*="bg-red-500"] *,
+.light-platform [class*="bg-rose-600"] *,
+.light-platform [class*="bg-rose-500"] *,
+.light-platform [class*="bg-amber-600"] *,
+.light-platform [class*="bg-amber-500"] *,
+.light-platform [class*="bg-indigo-600"] *,
+.light-platform [class*="bg-indigo-500"] * {
+  color: #0f172a !important;
+}
+
+.light-platform .landing-shell {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(37, 99, 235, 0.1), transparent 28%),
+    linear-gradient(180deg, #f8fafc 0%, #eef4fb 100%) !important;
+  color: #0f172a !important;
+}
+
+.light-platform .landing-shell header {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border-color: #dbe5f0 !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+.light-platform .landing-shell .page-section,
+.light-platform .landing-shell footer {
+  background: linear-gradient(180deg, #f8fafc 0%, #edf4fb 100%) !important;
+  border-color: #dbe5f0 !important;
+}
+
+.light-platform .landing-shell [class*="shadow-[0_12px_30px"],
+.light-platform .landing-shell [class*="shadow-[0_16px_40px"],
+.light-platform .landing-shell [class*="shadow-[0_22px_60px"] {
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.1) !important;
+}
+
+.light-platform .landing-shell [class*="bg-[#123b72"] {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+.light-platform .landing-shell [class*="border-white"] {
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+.light-platform .landing-shell img {
+  opacity: 0.18;
+}
+
+.light-platform .landing-shell .hero-console img,
+.light-platform .landing-shell [class*="overflow-hidden"] > img {
+  opacity: 1;
+}
+
+.light-platform [class*="backdrop-blur"] {
+  backdrop-filter: blur(16px);
+}
+
+.light-platform .page-visual-grid {
+  opacity: 0.12 !important;
+}
+
+.global-alert-leaflet,
+.global-alert-leaflet .leaflet-map-pane,
+.global-alert-leaflet .leaflet-tile-pane,
+.global-alert-leaflet .leaflet-overlay-pane,
+.global-alert-leaflet .leaflet-marker-pane,
+.global-alert-leaflet .leaflet-shadow-pane,
+.global-alert-leaflet .leaflet-tile-container {
+  min-height: 100% !important;
+}
+
+.global-alert-leaflet .leaflet-tile {
+  max-width: none !important;
+}
+
+.light-platform .hero-routes path,
+.light-platform .page-visual-routes path,
+.light-platform .hero-particles span,
+.light-platform .section-particles span,
+.light-platform .page-visual-grid,
+.light-platform .section-light-ribbons,
+.light-platform .section-light-ribbons-light,
+.light-platform .section-ribbon-harbor,
+.light-platform .section-ribbon-clean,
+.light-platform .section-ribbon-violet,
+.light-platform .section-ribbon-process,
+.light-platform .section-ribbon-alert,
+.light-platform .section-ribbon-industry,
+.light-platform .section-ribbon-data,
+.light-platform .section-ribbon-secure,
+.light-platform .section-ribbon-network,
+.light-platform .section-ribbon-growth,
+.light-platform .section-ribbon-ecosystem,
+.light-platform .section-scanline,
+.light-platform .section-meter,
+.light-platform .tech-dashboard-bg::before,
+.light-platform .tech-dashboard-scan,
+.light-platform .tech-route-lines path,
+.light-platform .situation-route,
+.light-platform .situation-pulse {
+  animation: none !important;
+}
+
+.light-platform .section-scanline,
+.light-platform .tech-dashboard-scan {
+  display: none !important;
+}
+
+.situation-route {
+  fill: none;
+  stroke: rgba(56, 189, 248, 0.72);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 10 16;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
+  animation: none;
+}
+
+.situation-route-alt {
+  stroke: rgba(251, 191, 36, 0.76);
+}
+
+.situation-pulse {
+  animation: none;
+}
+
+.risk-card-enter {
+  animation: none;
+}
+
+.risk-dynamic-card {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.risk-dynamic-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 0%, rgba(255, 255, 255, 0.62) 46%, transparent 56%);
+  opacity: 0;
+  transform: translateX(-130%);
+}
+
+.risk-dynamic-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+}
+
+.risk-dynamic-card:hover::before,
+.risk-impact-card::before {
+  opacity: 0.75;
+}
+
+.risk-event-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.risk-event-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.12), transparent 48%);
+  opacity: 0;
+  transform: translateX(-100%);
+}
+
+.risk-event-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ef4444, #f59e0b);
+  opacity: 0;
+  transform: scaleY(0.38);
+  transform-origin: center;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.risk-event-card-active::before {
+  opacity: 1;
+}
+
+.risk-event-card-active::after {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.risk-metric-card {
+  min-height: 112px;
+}
+
+.risk-meter-line {
+  width: 100%;
+  transform-origin: left;
+}
+
+.risk-glass-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.risk-glass-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.45) 42%, transparent 56%);
+  transform: translateX(-120%);
+  display: none;
+}
+
+.risk-visual-canvas {
+  background-color: #07111f;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0.72));
+  background-size: 36px 36px, 36px 36px, 100% 100%;
+}
+
+.risk-visual-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08), transparent 42%),
+    linear-gradient(180deg, transparent 0%, rgba(239, 68, 68, 0.09) 100%);
+}
+
+.risk-visual-lane {
+  stroke: rgba(148, 163, 184, 0.18);
+  stroke-width: 1;
+  stroke-dasharray: 8 12;
+}
+
+.risk-visual-point {
+  z-index: 4;
+  min-width: 150px;
+  transform: translate(-18px, -18px);
+  animation: none;
+}
+
+.risk-visual-point-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.12), 0 0 22px rgba(248, 113, 113, 0.5);
+}
+
+.risk-visual-point-card {
+  margin-left: 14px;
+  margin-top: 13px;
+  max-width: 178px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 9px 10px;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(12px);
+}
+
+.risk-impact-card,
+.risk-insight-card {
+  animation: none;
+}
+
+.risk-impact-card::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, #38bdf8, #f59e0b, #ef4444);
+  opacity: 0.78;
+  transform-origin: left;
+}
+
+.risk-highlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.risk-highlight-card::before {
+  content: "";
+  position: absolute;
+  left: -30%;
+  top: 0;
+  height: 100%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  display: none;
+}
+
+.risk-canvas-redraw::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 0%, rgba(59, 130, 246, 0.18) 42%, rgba(45, 212, 191, 0.16) 52%, transparent 66%);
+  transform: translateX(-120%);
+  display: none;
+}
+
+.risk-canvas-redraw .tech-route-lines path,
+.risk-canvas-redraw .risk-visual-point {
+  animation-delay: 80ms;
+}
+
+.risk-linked-enter {
+  animation: none;
+}
+
+.tech-dashboard-bg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.14), transparent 24%),
+    radial-gradient(circle at 84% 18%, rgba(20, 184, 166, 0.13), transparent 22%),
+    radial-gradient(circle at 58% 92%, rgba(244, 63, 94, 0.08), transparent 24%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.96), rgba(226, 236, 248, 0.9));
+}
+
+.tech-dashboard-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(37, 99, 235, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.07) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(180deg, black, transparent 82%);
+  animation: none;
+}
+
+.tech-dashboard-scan {
+  background: linear-gradient(112deg, transparent 0%, rgba(37, 99, 235, 0.09) 38%, rgba(45, 212, 191, 0.12) 48%, transparent 62%);
+  background-size: 190% 100%;
+  display: none;
+}
+
+.tech-panel,
+.tech-mini-card,
+.tech-risk-card {
+  position: relative;
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 55px rgba(15, 23, 42, 0.1);
+  backdrop-filter: blur(18px);
+}
+
+.tech-panel {
+  border-radius: 26px;
+}
+
+.tech-panel::before,
+.tech-mini-card::before,
+.tech-risk-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.72), transparent 34%, rgba(59, 130, 246, 0.1) 72%, transparent);
+  opacity: 0.82;
+}
+
+.tech-panel::after,
+.tech-risk-card::after {
+  content: "";
+  position: absolute;
+  left: -40%;
+  top: 0;
+  width: 35%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent);
+  transform: skewX(-18deg);
+  display: none;
+}
+
+.tech-mini-card {
+  min-height: 124px;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 14px;
+}
+
+.tech-risk-card {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 16px;
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.tech-risk-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 70px rgba(37, 99, 235, 0.16);
+}
+
+.tech-route-lines path {
+  stroke-dasharray: 18 18;
+  animation: none;
+}
+
+.tech-route-lines path:nth-child(2) {
+  animation: none;
+}
+
+.tech-route-lines path:nth-child(3) {
+  animation: none;
+}
+
+.tech-map-pulse {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.12), 0 0 28px currentColor;
+}
+
+.tech-float {
+  animation: none;
+}
+
+.tech-float-delayed {
+  animation: none;
+  animation-delay: -1.4s;
+}
+
+@keyframes situationRouteFlow {
+  to { stroke-dashoffset: -156; }
+}
+
+@keyframes situationPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+@keyframes riskCardEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes riskCardSheen {
+  0% { transform: translateX(-130%); }
+  55%, 100% { transform: translateX(130%); }
+}
+
+@keyframes riskEventSweep {
+  0%, 38% { transform: translateX(-100%); opacity: 0; }
+  52% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+@keyframes riskMeterBreath {
+  0%, 100% { transform: scaleX(0.58); filter: brightness(0.96); }
+  50% { transform: scaleX(1); filter: brightness(1.16); }
+}
+
+@keyframes riskGlassSweep {
+  0%, 54% { transform: translateX(-120%); opacity: 0; }
+  66% { opacity: 1; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+@keyframes riskPointEnter {
+  from { opacity: 0; transform: translate(-18px, -6px) scale(0.92); }
+  to { opacity: 1; transform: translate(-18px, -18px) scale(1); }
+}
+
+@keyframes riskTopLine {
+  0%, 100% { transform: scaleX(0.34); opacity: 0.58; }
+  50% { transform: scaleX(1); opacity: 0.9; }
+}
+
+@keyframes riskHighlightSweep {
+  0%, 58% { transform: translateX(0); opacity: 0; }
+  72% { opacity: 1; }
+  100% { transform: translateX(430%); opacity: 0; }
+}
+
+@keyframes riskCanvasRedraw {
+  0% { transform: translateX(-120%); opacity: 0; }
+  28% { opacity: 1; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+@keyframes riskLinkedEnter {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes techGridMove {
+  to { background-position: 52px 52px; }
+}
+
+@keyframes techScan {
+  0%, 42% { background-position: -110% 0; opacity: 0; }
+  58% { opacity: 1; }
+  100% { background-position: 160% 0; opacity: 0; }
+}
+
+@keyframes techSheen {
+  0%, 58% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+  70% { opacity: 0.9; }
+  100% { transform: translateX(440%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes techRouteFlow {
+  to { stroke-dashoffset: -180; }
+}
+
+@keyframes techPulseRing {
+  0% { transform: scale(0.35); opacity: 0.85; }
+  72%, 100% { transform: scale(1.9); opacity: 0; }
+}
+
+@keyframes techFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0.72; }
+  50% { transform: translate3d(10px, -16px, 0) rotate(6deg); opacity: 1; }
+}
+
 .incident-marker {
   background: transparent;
   border: 0;
@@ -500,3 +2048,189 @@
 }
 
 /* Globe visual styles removed. Use map-specific classes/components instead. */
+
+/* Global light platform override. Keep high contrast text on every legacy dark view. */
+.light-platform,
+.light-platform body {
+  color: #0f172a;
+  background:
+    radial-gradient(circle at 16% 0%, rgba(59, 130, 246, 0.1), transparent 28%),
+    linear-gradient(180deg, #f8fafc 0%, #edf4fb 100%) !important;
+}
+
+.light-platform [class*="bg-[#0b0f19]"],
+.light-platform [class*="bg-[#0f131d]"],
+.light-platform [class*="bg-[#161b26]"],
+.light-platform [class*="bg-[#111827]"],
+.light-platform [class*="bg-[#071426]"],
+.light-platform [class*="bg-[#08192d]"],
+.light-platform [class*="bg-[#06101f]"],
+.light-platform [class*="bg-[#0b1322]"],
+.light-platform [class*="bg-[#08111f]"],
+.light-platform [class*="bg-[#050b16]"],
+.light-platform [class*="bg-[#0c1f37]"],
+.light-platform [class*="bg-[#07192f]"],
+.light-platform [class*="bg-[#0b2747]"],
+.light-platform [class*="bg-[#173253]"],
+.light-platform [class*="bg-slate-950"],
+.light-platform [class*="bg-slate-900"],
+.light-platform [class*="bg-slate-800"] {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
+
+.light-platform [class*="bg-[linear-gradient"],
+.light-platform [class*="bg-[radial-gradient"] {
+  background-image: linear-gradient(180deg, #f8fafc 0%, #edf4fb 100%) !important;
+}
+
+.light-platform [class*="border-[#242c3d]"],
+.light-platform [class*="border-[#26374f]"],
+.light-platform [class*="border-[#2a4d77]"],
+.light-platform [class*="border-white/10"],
+.light-platform [class*="border-white/12"],
+.light-platform [class*="border-white/18"] {
+  border-color: #dbe5f0 !important;
+}
+
+.light-platform [class*="text-white"]:not([class*="bg-blue"]):not([class*="bg-sky"]):not([class*="bg-emerald"]):not([class*="bg-red"]):not([class*="bg-rose"]):not([class*="bg-amber"]):not([class*="bg-indigo"]):not([class*="bg-slate-800"]) {
+  color: #0f172a !important;
+}
+
+.light-platform [class*="text-slate-100"],
+.light-platform [class*="text-slate-200"],
+.light-platform [class*="text-slate-300"] {
+  color: #1e293b !important;
+}
+
+.light-platform [class*="text-slate-400"],
+.light-platform [class*="text-slate-500"],
+.light-platform [class*="text-slate-600"] {
+  color: #334155 !important;
+}
+
+.light-platform [class*="placeholder:text-slate-600"]::placeholder,
+.light-platform input::placeholder,
+.light-platform textarea::placeholder {
+  color: #64748b !important;
+}
+
+.light-platform input,
+.light-platform select,
+.light-platform textarea {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+.light-platform button[class*="bg-blue"],
+.light-platform button[class*="bg-sky"],
+.light-platform button[class*="bg-emerald"],
+.light-platform button[class*="bg-red"],
+.light-platform button[class*="bg-rose"],
+.light-platform button[class*="bg-amber"],
+.light-platform a[class*="bg-blue"],
+.light-platform a[class*="bg-sky"],
+.light-platform a[class*="bg-emerald"],
+.light-platform a[class*="bg-red"],
+.light-platform a[class*="bg-rose"],
+.light-platform a[class*="bg-amber"] {
+  color: #ffffff !important;
+}
+
+.light-platform .landing-shell img {
+  opacity: 0.24;
+}
+
+.light-platform .landing-shell .hero-console img,
+.light-platform .landing-shell [class*="overflow-hidden"] > img,
+.light-platform .global-alert-leaflet img,
+.light-platform .leaflet-container img {
+  opacity: 1;
+}
+
+.light-platform .map-mesh {
+  opacity: 0.18;
+  background-image: radial-gradient(circle at 2px 2px, #cbd5e1 1px, transparent 0);
+}
+
+.light-platform .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+/* Absolute final guard: white or pale surfaces always use dark text. */
+.light-platform [class*="bg-white"],
+.light-platform [class*="bg-slate-50"],
+.light-platform [class*="bg-slate-100"],
+.light-platform [class*="bg-gray-50"],
+.light-platform [class*="bg-gray-100"],
+.light-platform [class*="bg-zinc-50"],
+.light-platform [class*="bg-zinc-100"],
+.light-platform [class*="bg-neutral-50"],
+.light-platform [class*="bg-neutral-100"],
+.light-platform [class*="bg-blue-50"],
+.light-platform [class*="bg-sky-50"],
+.light-platform [class*="bg-cyan-50"],
+.light-platform [class*="bg-emerald-50"],
+.light-platform [class*="bg-green-50"],
+.light-platform [class*="bg-amber-50"],
+.light-platform [class*="bg-yellow-50"],
+.light-platform [class*="bg-red-50"],
+.light-platform [class*="bg-rose-50"],
+.light-platform [class*="bg-indigo-50"],
+.light-platform [class*="bg-purple-50"],
+.light-platform [class*="bg-white"] *,
+.light-platform [class*="bg-slate-50"] *,
+.light-platform [class*="bg-slate-100"] *,
+.light-platform [class*="bg-gray-50"] *,
+.light-platform [class*="bg-gray-100"] *,
+.light-platform [class*="bg-zinc-50"] *,
+.light-platform [class*="bg-zinc-100"] *,
+.light-platform [class*="bg-neutral-50"] *,
+.light-platform [class*="bg-neutral-100"] *,
+.light-platform [class*="bg-blue-50"] *,
+.light-platform [class*="bg-sky-50"] *,
+.light-platform [class*="bg-cyan-50"] *,
+.light-platform [class*="bg-emerald-50"] *,
+.light-platform [class*="bg-green-50"] *,
+.light-platform [class*="bg-amber-50"] *,
+.light-platform [class*="bg-yellow-50"] *,
+.light-platform [class*="bg-red-50"] *,
+.light-platform [class*="bg-rose-50"] *,
+.light-platform [class*="bg-indigo-50"] *,
+.light-platform [class*="bg-purple-50"] * {
+  color: #0f172a !important;
+}
+
+/* Absolute last override for the supply-chain network canvas. */
+.light-platform .supply-graph-canvas,
+.light-platform .supply-graph-canvas > div {
+  background: #f8fbff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.light-platform .supply-graph-canvas [class*="grid-cols-6"],
+.light-platform .supply-graph-canvas [class*="grid-cols-6"] > div {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.light-platform .supply-graph-canvas [class*="grid-cols-6"] > div {
+  border-color: rgba(203, 213, 225, 0.7) !important;
+}
+
+.light-platform .supply-graph-canvas [class*="grid-cols-6"] [class*="rounded-full"] {
+  background: rgba(255, 255, 255, 0.94) !important;
+  background-image: none !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06) !important;
+}
+
+.light-platform .supply-graph-canvas div:not([class*="rounded-2xl"]):not([class*="rounded-xl"]):not([class*="rounded-full"]) {
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.light-platform .supply-graph-canvas button {
+  background-image: none !important;
+}

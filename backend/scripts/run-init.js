@@ -6,6 +6,11 @@ dotenv.config({ path: new URL('../../.env', import.meta.url).pathname });
 
 async function run() {
   const initSql = await fs.readFile(new URL('../sql/init.sql', import.meta.url), 'utf8');
+  const optionalSqlFiles = [
+    '../sql/20260508_database_document_tables.sql',
+    '../sql/20260508_seed_hotspot_events.sql',
+    '../sql/20260508_seed_additional_hotspot_events.sql',
+  ];
   const conn = await mysql.createConnection({
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT || 3306),
@@ -60,6 +65,18 @@ async function run() {
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     `);
+
+    for (const sqlFile of optionalSqlFiles) {
+      try {
+        const sql = await fs.readFile(new URL(sqlFile, import.meta.url), 'utf8');
+        await conn.query(sql);
+      } catch (err) {
+        if (err.code === 'ENOENT') {
+          continue;
+        }
+        throw err;
+      }
+    }
 
     console.log('Database initialized successfully');
   } catch (err) {

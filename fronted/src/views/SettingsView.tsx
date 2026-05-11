@@ -1,680 +1,618 @@
-import React, { useEffect, useState } from 'react';
-import { Shield, Mail, Phone, Clock, RefreshCw, AlertCircle, UserCircle2, CalendarDays, CheckCircle2, Bookmark, Save, Bell, KeyRound } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import {
+  Bell,
+  Building2,
+  CalendarClock,
+  Check,
+  ClipboardList,
+  Database,
+  FileText,
+  Globe2,
+  KeyRound,
+  Lock,
+  Mail,
+  MapPin,
+  Monitor,
+  Phone,
+  Radio,
+  Save,
+  Settings,
+  ShieldCheck,
+  Ship,
+  UserCircle2,
+  Users,
+} from 'lucide-react';
 import { cn } from '../lib/utils';
-import AnimatedPageVisual from '../components/AnimatedPageVisual';
 
-type UserRole = 'admin' | 'operator' | 'auditor' | 'user' | string;
+type SectionId = 'profile' | 'roles' | 'subscriptions' | 'push' | 'alerts' | 'reports' | 'audit' | 'preferences';
 
-type UserProfile = {
-  id: number;
-  username: string;
-  email: string;
-  role: UserRole;
-  status: string;
-  isVerified: boolean;
-  lastLoginAt: string | null;
-  createdAt: string;
-  phone?: string | null;
+const sections: Array<{ id: SectionId; label: string; icon: React.ElementType }> = [
+  { id: 'profile', label: '个人信息', icon: UserCircle2 },
+  { id: 'roles', label: '权限角色', icon: ShieldCheck },
+  { id: 'subscriptions', label: '风险订阅', icon: Radio },
+  { id: 'push', label: '预警推送', icon: Bell },
+  { id: 'alerts', label: '我的预警', icon: ClipboardList },
+  { id: 'reports', label: '数据报表', icon: FileText },
+  { id: 'audit', label: '日志审计', icon: Database },
+  { id: 'preferences', label: '系统偏好', icon: Settings },
+];
+
+const userInfo = {
+  name: '王明',
+  phone: '138 0000 6789',
+  email: 'risk.ops@example.com',
+  department: '供应链风控部',
+  position: '风控专员',
+  company: '华东制造集团',
+  status: '已启用',
 };
 
-type WatchPreferences = {
-  focusDomains: string[];
-  focusProducts: string[];
-  focusCompanies: string[];
-  focusRegions: string[];
-  focusKeywords: string[];
-  updatedAt?: string | null;
-};
+const roleTags = ['普通用户', '风控专员', '管理员', '企业运营', '数据查看员'];
+const permissions = [
+  { module: '数据查看', admin: true, operator: true, viewer: true },
+  { module: '风险预警配置', admin: true, operator: true, viewer: false },
+  { module: '报表导出', admin: true, operator: true, viewer: true },
+  { module: '热点可视化查看', admin: true, operator: true, viewer: true },
+  { module: '后台管理', admin: true, operator: false, viewer: false },
+];
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+const subAccounts = [
+  { name: 'linda.zhao', role: '管理员', scope: '全球 / 全行业', status: '启用' },
+  { name: 'chen.risk', role: '风控专员', scope: '华东 / 制造', status: '启用' },
+  { name: 'ops.viewer', role: '数据查看员', scope: '港口 / 物流', status: '禁用' },
+];
 
-function fmtDate(input: string | null) {
-  if (!input) return '未登录';
-  const date = new Date(input);
-  if (Number.isNaN(date.getTime())) return '未知';
-  return date.toLocaleString('zh-CN', { hour12: false });
-}
+const subscriptionRules = [
+  { name: '红海航线运输中断', industry: '物流', region: '红海 / 欧洲', target: '航线', level: '高', status: '启用' },
+  { name: '华东港口拥堵', industry: '跨境贸易', region: '宁波港 / 上海港', target: '港口', level: '中', status: '启用' },
+  { name: '大宗商品价格波动', industry: '大宗商品', region: '全球', target: '铜 / 原油 / 小麦', level: '中', status: '启用' },
+];
 
-function roleLabel(role: UserRole) {
-  switch (role) {
-    case 'admin':
-      return '超级管理员';
-    case 'operator':
-      return '操作员';
-    case 'auditor':
-      return '审计员';
-    default:
-      return '普通用户';
-  }
-}
+const pendingAlerts = [
+  { title: '宁波港拥堵指数升高', level: '高', type: '运输中断', route: '华东 -> 欧洲', status: '待处理' },
+  { title: '东南亚暴雨影响陆运', level: '中', type: '自然灾害', route: '越南 -> 华南', status: '处理中' },
+  { title: '铜价连续三日波动', level: '低', type: '价格波动', route: '原材料采购', status: '已读' },
+];
+
+const reports = [
+  { name: '供应链韧性分析 Q2', type: '韧性分析', time: '2026-05-14 16:30', status: '已导出' },
+  { name: '红海航线风险报告', type: '风险报告', time: '2026-05-13 09:18', status: '已导出' },
+  { name: '企业风险台账', type: '风险台账', time: '2026-05-12 18:02', status: '生成中' },
+];
+
+const auditLogs = [
+  { time: '2026-05-15 09:32', user: '王明', action: '修改风险订阅', module: '风险订阅', result: '成功' },
+  { time: '2026-05-14 17:10', user: 'linda.zhao', action: '导出风险报告', module: '数据报表', result: '成功' },
+  { time: '2026-05-14 08:45', user: 'chen.risk', action: '处理高风险预警', module: '我的预警', result: '成功' },
+  { time: '2026-05-13 21:14', user: 'ops.viewer', action: '异地登录提醒', module: '账号安全', result: '已提醒' },
+];
+
+const scopeItems = ['能源', '物流', '制造', '跨境贸易', '大宗商品', '全球', '华东', '宁波港', '上海港', '红海航线', '供应中断', '合规风险'];
 
 export const SettingsView: React.FC = () => {
-  const [me, setMe] = useState<UserProfile | null>(null);
-  const [prefs, setPrefs] = useState<WatchPreferences>({
-    focusDomains: [],
-    focusProducts: [],
-    focusCompanies: [],
-    focusRegions: [],
-    focusKeywords: [],
-  });
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [savingProfile, setSavingProfile] = useState(false);
-  const [error, setError] = useState('');
-  const [saveMessage, setSaveMessage] = useState('');
-  const [profileMessage, setProfileMessage] = useState('');
+  const [activeSection, setActiveSection] = useState<SectionId>('profile');
+  const [selectedScope, setSelectedScope] = useState(scopeItems.slice(0, 7));
+  const [quietHours, setQuietHours] = useState(true);
+  const [forcePush, setForcePush] = useState(true);
+  const [message, setMessage] = useState('');
 
-  const [profileName, setProfileName] = useState('');
-  const [profilePhone, setProfilePhone] = useState('');
-  const [domainsInput, setDomainsInput] = useState('');
-  const [productsInput, setProductsInput] = useState('');
-  const [companiesInput, setCompaniesInput] = useState('');
-  const [regionsInput, setRegionsInput] = useState('');
-  const [keywordsInput, setKeywordsInput] = useState('');
+  const activeMeta = sections.find((section) => section.id === activeSection) || sections[0];
+  const pendingCount = pendingAlerts.filter((item) => item.status !== '已读').length;
+  const enabledRules = subscriptionRules.filter((item) => item.status === '启用').length;
+  const enabledAccounts = subAccounts.filter((item) => item.status === '启用').length;
+  const scopeSummary = useMemo(() => selectedScope.slice(0, 5).join(' / '), [selectedScope]);
 
-  const parseInput = (input: string) =>
-    input
-      .split(/[\n,，;；]/)
-      .map((item) => item.trim())
-      .filter(Boolean)
-      .slice(0, 100);
-
-  const loadProfile = async () => {
-    const token = localStorage.getItem('auth_token');
-    if (!token) {
-      setError('未检测到登录状态，请重新登录。');
-      setLoading(false);
-      return;
-    }
-
-    setError('');
-    setSaveMessage('');
-    setLoading(true);
-
-    try {
-      const [meRes, prefsRes] = await Promise.all([
-        fetch(`${API_BASE}/users/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-        fetch(`${API_BASE}/users/me/preferences`, {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-      ]);
-
-      const meBody = await meRes.json();
-      const prefsBody = await prefsRes.json();
-
-      if (!meRes.ok) {
-        throw new Error(meBody?.message || '获取当前用户失败');
-      }
-      if (!prefsRes.ok) {
-        throw new Error(prefsBody?.message || '获取关注配置失败');
-      }
-
-      setMe(meBody);
-      setProfileName(meBody?.username || '');
-      setProfilePhone(meBody?.phone || '');
-      const nextPrefs: WatchPreferences = {
-        focusDomains: Array.isArray(prefsBody?.focusDomains) ? prefsBody.focusDomains : [],
-        focusProducts: Array.isArray(prefsBody?.focusProducts) ? prefsBody.focusProducts : [],
-        focusCompanies: Array.isArray(prefsBody?.focusCompanies) ? prefsBody.focusCompanies : [],
-        focusRegions: Array.isArray(prefsBody?.focusRegions) ? prefsBody.focusRegions : [],
-        focusKeywords: Array.isArray(prefsBody?.focusKeywords) ? prefsBody.focusKeywords : [],
-        updatedAt: prefsBody?.updatedAt || null,
-      };
-      setPrefs(nextPrefs);
-      setDomainsInput(nextPrefs.focusDomains.join('，'));
-      setProductsInput(nextPrefs.focusProducts.join('，'));
-      setCompaniesInput(nextPrefs.focusCompanies.join('，'));
-      setRegionsInput(nextPrefs.focusRegions.join('，'));
-      setKeywordsInput(nextPrefs.focusKeywords.join('，'));
-    } catch (err) {
-      const message = err instanceof Error ? err.message : '加载个人中心失败';
-      setError(message);
-    } finally {
-      setLoading(false);
-    }
+  const toggleScope = (item: string) => {
+    setSelectedScope((current) => (current.includes(item) ? current.filter((scope) => scope !== item) : [...current, item]));
   };
 
-  useEffect(() => {
-    loadProfile();
-  }, []);
-
-  const saveProfile = async () => {
-    const token = localStorage.getItem('auth_token');
-    if (!token) {
-      setError('未检测到登录状态，请重新登录。');
-      return;
-    }
-
-    if (!profileName.trim()) {
-      setError('用户名不能为空');
-      return;
-    }
-
-    setError('');
-    setProfileMessage('');
-    setSavingProfile(true);
-
-    try {
-      const res = await fetch(`${API_BASE}/users/me`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ username: profileName, phone: profilePhone }),
-      });
-
-      const body = await res.json();
-      if (!res.ok) {
-        throw new Error(body?.message || '保存个人资料失败');
-      }
-
-      setMe(body);
-      setProfileName(body?.username || '');
-      setProfilePhone(body?.phone || '');
-      setProfileMessage('个人资料已保存');
-    } catch (err) {
-      const message = err instanceof Error ? err.message : '保存个人资料失败';
-      setError(message);
-    } finally {
-      setSavingProfile(false);
-    }
+  const saveAction = (label: string) => {
+    setMessage(`${label}已保存`);
+    window.setTimeout(() => setMessage(''), 1600);
   };
-
-  const savePreferences = async () => {
-    const token = localStorage.getItem('auth_token');
-    if (!token) {
-      setError('未检测到登录状态，请重新登录。');
-      return;
-    }
-
-    setError('');
-    setSaveMessage('');
-    setSaving(true);
-
-    const payload = {
-      focusDomains: parseInput(domainsInput),
-      focusProducts: parseInput(productsInput),
-      focusCompanies: parseInput(companiesInput),
-      focusRegions: parseInput(regionsInput),
-      focusKeywords: parseInput(keywordsInput),
-    };
-
-    try {
-      const res = await fetch(`${API_BASE}/users/me/preferences`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const body = await res.json();
-      if (!res.ok) {
-        throw new Error(body?.message || '保存关注配置失败');
-      }
-
-      setPrefs((prev) => ({ ...prev, ...payload, updatedAt: new Date().toISOString() }));
-      setSaveMessage('关注配置已保存');
-    } catch (err) {
-      const message = err instanceof Error ? err.message : '保存关注配置失败';
-      setError(message);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const watchedTags = [
-    ...prefs.focusDomains,
-    ...prefs.focusProducts,
-    ...prefs.focusCompanies,
-    ...prefs.focusRegions,
-    ...prefs.focusKeywords,
-  ].slice(0, 12);
-  const profileScore = [me?.username, me?.email, me?.phone, me?.isVerified].filter(Boolean).length * 25;
 
   return (
-    <div className="flex-1 p-6 bg-[#0f131d] overflow-y-auto custom-scrollbar">
-      <div className="max-w-[1280px] mx-auto space-y-6">
-        <AnimatedPageVisual
-          title="系统管理与权限治理"
-          subtitle="集中管理用户、角色、权限、通知模板和系统日志，让供应链风险平台具备可审计、可配置、可追踪的治理能力。"
-          image="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=85"
-          tone="blue"
-          stats={[
-            { label: '角色', value: '4' },
-            { label: '权限', value: '24' },
-            { label: '日志', value: '128' },
-          ]}
-        />
-
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-black text-white">个人中心</h1>
-            <p className="text-xs text-slate-500 uppercase tracking-widest font-bold">资料、安全、关注配置与权限概览</p>
+    <div className="min-h-full bg-slate-100 p-5 text-slate-900">
+      <div className="mx-auto max-w-[1480px] space-y-5">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-black text-slate-950">
+                <ShieldCheck className="h-4 w-4" />
+                用户中心
+              </div>
+              <h1 className="mt-4 text-3xl font-black text-slate-950">供应链风险预警平台用户后台</h1>
+              <p className="mt-2 text-sm leading-6 text-slate-700">权限管理、个人信息、订阅配置、预警推送、日志管理和系统设置。</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => saveAction('用户中心配置')}
+              className="inline-flex items-center gap-2 rounded-xl border border-blue-300 bg-blue-50 px-5 py-3 text-sm font-black text-slate-950 hover:bg-blue-100"
+            >
+              <Save className="h-4 w-4" />
+              保存配置
+            </button>
           </div>
-          <button
-            onClick={loadProfile}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2"
-          >
-            <RefreshCw className={cn('w-3 h-3', loading && 'animate-spin')} />
-            刷新信息
-          </button>
-        </div>
 
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/30 text-red-200 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
-            {error}
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard label="启用账号" value={enabledAccounts} icon={Users} index={0} />
+            <StatCard label="订阅规则" value={enabledRules} icon={Radio} index={1} />
+            <StatCard label="待处理预警" value={pendingCount} icon={Bell} index={2} />
+            <StatCard label="权限范围" value={selectedScope.length} icon={Globe2} index={3} />
+          </div>
+        </section>
+
+        {message && (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-slate-950">
+            {message}
           </div>
         )}
 
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="bg-[#161b26] border border-[#242c3d] rounded-2xl p-5 lg:col-span-2">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2">
-                <UserCircle2 className="w-4 h-4 text-blue-400" />
-                <span className="text-sm font-bold text-white">基础资料</span>
-              </div>
-              <button
-                onClick={saveProfile}
-                disabled={savingProfile}
-                className="rounded-xl bg-blue-600 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-white hover:bg-blue-500 disabled:opacity-60"
-              >
-                {savingProfile ? '保存中' : '保存资料'}
-              </button>
-            </div>
-            {profileMessage && !error && (
-              <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-200">
-                {profileMessage}
-              </div>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-4">
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black mb-1">用户名</div>
-                <input
-                  value={profileName}
-                  onChange={(event) => setProfileName(event.target.value)}
-                  className="w-full bg-transparent font-bold text-slate-200 outline-none placeholder:text-slate-600"
-                  placeholder="请输入用户名"
-                />
-              </div>
-              <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-4">
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black mb-1">邮箱</div>
-                <div className="font-bold text-slate-200 inline-flex items-center gap-2 break-all">
-                  <Mail className="w-3.5 h-3.5 text-slate-400" />
-                  {me?.email || '-'}
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-[260px_minmax(0,1fr)]">
+          <aside className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <nav className="space-y-2">
+              {sections.map((section) => {
+                const Icon = section.icon;
+                const active = activeSection === section.id;
+                return (
+                  <button
+                    key={section.id}
+                    type="button"
+                    onClick={() => setActiveSection(section.id)}
+                    className={cn(
+                      'flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-black transition',
+                      active ? 'border-blue-300 bg-blue-50 text-slate-950' : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50',
+                    )}
+                  >
+                    <Icon className="h-4 w-4 text-slate-900" />
+                    {section.label}
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+
+          <main className="space-y-5">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs font-black uppercase tracking-[0.24em] text-slate-700">当前模块</div>
+                  <h2 className="mt-2 text-2xl font-black text-slate-950">{activeMeta.label}</h2>
                 </div>
+                <activeMeta.icon className="h-7 w-7 text-slate-900" />
               </div>
-              <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-4">
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black mb-1">手机号</div>
-                <div className="font-bold text-slate-200 inline-flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-slate-400" />
-                  <input
-                    value={profilePhone}
-                    onChange={(event) => setProfilePhone(event.target.value)}
-                    className="w-full bg-transparent font-bold text-slate-200 outline-none placeholder:text-slate-600"
-                    placeholder="未设置"
-                  />
-                </div>
-              </div>
-              <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-4">
-                <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black mb-1">账号创建时间</div>
-                <div className="font-bold text-slate-200 inline-flex items-center gap-2">
-                  <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
-                  {fmtDate(me?.createdAt || null)}
-                </div>
-              </div>
-            </div>
-          </div>
+            </section>
 
-          <div className="bg-[#161b26] border border-[#242c3d] rounded-2xl p-5">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div className="text-[10px] text-slate-500 uppercase font-black tracking-widest">账号状态</div>
-              <div className="text-[10px] font-black text-sky-300">{profileScore}%</div>
-            </div>
-            <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-[#0b0f19]">
-              <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-300" style={{ width: `${profileScore}%` }} />
-            </div>
-            <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">角色</span>
-                <span className="px-2 py-1 rounded bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-bold inline-flex items-center gap-1">
-                  <Shield className="w-3 h-3" />
-                  {roleLabel(me?.role || 'user')}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">账号状态</span>
-                <span
-                  className={cn(
-                    'px-2 py-1 rounded text-xs font-bold border',
-                    me?.status === 'active'
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                      : 'bg-slate-500/10 border-slate-500/30 text-slate-300'
-                  )}
-                >
-                  {me?.status === 'active' ? '启用' : me?.status || '-'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-slate-400">邮箱验证</span>
-                <span className={cn('inline-flex items-center gap-1 text-xs font-bold', me?.isVerified ? 'text-emerald-300' : 'text-amber-300')}>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {me?.isVerified ? '已验证' : '未验证'}
-                </span>
-              </div>
-              <div className="pt-2 border-t border-[#242c3d] text-xs text-slate-400 inline-flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
-                最近登录：{fmtDate(me?.lastLoginAt || null)}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 rounded-2xl border border-[#242c3d] bg-[#161b26] p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Bookmark className="w-4 h-4 text-emerald-400" />
-              <span className="text-sm font-bold text-white">关注标签预览</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {watchedTags.length ? watchedTags.map((tag) => (
-                <span key={tag} className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
-                  {tag}
-                </span>
-              )) : (
-                <span className="text-xs text-slate-500">尚未配置关注项，保存关注配置后会在这里显示。</span>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <KeyRound className="w-4 h-4 text-amber-400" />
-              <span className="text-sm font-bold text-white">安全建议</span>
-            </div>
-            <div className="space-y-3 text-xs text-slate-300">
-              <div className="flex items-center justify-between rounded-xl border border-[#242c3d] bg-[#0f131d] px-3 py-2">
-                <span>邮箱验证</span>
-                <span className={me?.isVerified ? 'text-emerald-300' : 'text-amber-300'}>{me?.isVerified ? '已完成' : '建议完成'}</span>
-              </div>
-              <div className="flex items-center justify-between rounded-xl border border-[#242c3d] bg-[#0f131d] px-3 py-2">
-                <span>双因素认证</span>
-                <span className="text-amber-300">待启用</span>
-              </div>
-              <div className="flex items-center justify-between rounded-xl border border-[#242c3d] bg-[#0f131d] px-3 py-2">
-                <span>登录审计</span>
-                <span className="text-sky-300">已记录</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-[#161b26] border border-[#242c3d] rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Bookmark className="w-4 h-4 text-blue-400" />
-              <span className="text-sm font-bold text-white">我的关注配置</span>
-            </div>
-            <button
-              onClick={savePreferences}
-              disabled={saving}
-              className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2"
-            >
-              <Save className={cn('w-3 h-3', saving && 'animate-pulse')} />
-              {saving ? '保存中' : '保存配置'}
-            </button>
-          </div>
-
-          <p className="text-xs text-slate-400">
-            可配置你重点关注的领域、商品、公司、地区和关键词，系统将优先推送相关风险预警。支持用逗号、分号或换行分隔多个项。
-          </p>
-
-          {saveMessage && !error && (
-            <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 px-4 py-2 rounded-xl text-xs">
-              {saveMessage}
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-[10px] text-slate-500 uppercase tracking-widest font-black mb-2">关注领域</label>
-              <textarea
-                value={domainsInput}
-                onChange={(e) => setDomainsInput(e.target.value)}
-                placeholder="如：能源，物流，芯片"
-                rows={3}
-                className="w-full rounded-xl bg-[#0f131d] border border-[#242c3d] px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500/60"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-slate-500 uppercase tracking-widest font-black mb-2">关注商品</label>
-              <textarea
-                value={productsInput}
-                onChange={(e) => setProductsInput(e.target.value)}
-                placeholder="如：铜，原油，小麦"
-                rows={3}
-                className="w-full rounded-xl bg-[#0f131d] border border-[#242c3d] px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500/60"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-slate-500 uppercase tracking-widest font-black mb-2">关注公司</label>
-              <textarea
-                value={companiesInput}
-                onChange={(e) => setCompaniesInput(e.target.value)}
-                placeholder="如：某供应商A，某航运公司B"
-                rows={3}
-                className="w-full rounded-xl bg-[#0f131d] border border-[#242c3d] px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500/60"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-slate-500 uppercase tracking-widest font-black mb-2">关注地区</label>
-              <textarea
-                value={regionsInput}
-                onChange={(e) => setRegionsInput(e.target.value)}
-                placeholder="如：华东，东南亚，中东"
-                rows={3}
-                className="w-full rounded-xl bg-[#0f131d] border border-[#242c3d] px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500/60"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-[10px] text-slate-500 uppercase tracking-widest font-black mb-2">自定义关键词</label>
-            <textarea
-              value={keywordsInput}
-              onChange={(e) => setKeywordsInput(e.target.value)}
-              placeholder="如：港口拥堵，出口管制，汇率波动，罢工"
-              rows={3}
-              className="w-full rounded-xl bg-[#0f131d] border border-[#242c3d] px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-blue-500/60"
-            />
-          </div>
-
-          <div className="text-xs text-slate-500">
-            最近更新：{prefs.updatedAt ? fmtDate(prefs.updatedAt) : '尚未设置'}
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-5 lg:col-span-2">
-            <div className="flex items-center gap-2 mb-4">
-              <Bell className="w-4 h-4 text-sky-400" />
-              <span className="text-sm font-bold text-white">通知偏好</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {[
-                { label: '高危事件短信', state: '开启', tone: 'text-emerald-300' },
-                { label: '日报邮件摘要', state: '开启', tone: 'text-emerald-300' },
-                { label: '低危事件静默', state: '开启', tone: 'text-sky-300' },
-              ].map((item) => (
-                <button key={item.label} className="rounded-xl border border-[#242c3d] bg-[#0f131d] px-4 py-3 text-left transition-colors hover:border-sky-500/40">
-                  <div className="text-xs font-bold text-slate-200">{item.label}</div>
-                  <div className={cn('mt-1 text-[10px] font-black uppercase', item.tone)}>{item.state}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-[#242c3d] bg-[#161b26] p-5">
-            <div className="text-[10px] text-slate-500 uppercase tracking-widest font-black">个人工作台</div>
-            <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-              <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-3">
-                <div className="text-xl font-black text-white">12</div>
-                <div className="mt-1 text-[10px] text-slate-500">待处理</div>
-              </div>
-              <div className="rounded-xl border border-[#242c3d] bg-[#0f131d] p-3">
-                <div className="text-xl font-black text-emerald-300">86%</div>
-                <div className="mt-1 text-[10px] text-slate-500">响应率</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-[#161b26] border border-[#242c3d] rounded-2xl overflow-hidden">
-          <div className="px-6 py-4 border-b border-[#242c3d] bg-white/5 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-white">用户管理</h2>
-              <p className="text-xs text-slate-500">新增、编辑、禁用与批量导入</p>
-            </div>
-            <button className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">
-              新增用户
-            </button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="text-slate-500 uppercase tracking-widest text-[9px] font-black border-b border-[#242c3d]">
-                  <th className="px-6 py-4">账号</th>
-                  <th className="px-6 py-4">角色</th>
-                  <th className="px-6 py-4">状态</th>
-                  <th className="px-6 py-4 text-right">操作</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#242c3d]">
-                {[
-                  { name: 'julia.wang', role: '管理员', status: '启用' },
-                  { name: 'hugo.chan', role: '审计员', status: '启用' },
-                  { name: 'sofia.kim', role: '操作员', status: '停用' },
-                ].map((row) => (
-                  <tr key={row.name} className="hover:bg-white/5">
-                    <td className="px-6 py-4 text-slate-200 font-mono">{row.name}</td>
-                    <td className="px-6 py-4 text-slate-400">{row.role}</td>
-                    <td className="px-6 py-4">
-                      <span className={cn('text-[10px] font-black uppercase', row.status === '启用' ? 'text-emerald-400' : 'text-slate-400')}>{row.status}</span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <button className="text-[10px] text-blue-400 font-bold uppercase">编辑</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <div className="xl:col-span-5 bg-[#161b26] border border-[#242c3d] rounded-2xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-bold text-white">角色管理</h2>
-                <p className="text-xs text-slate-500">系统角色与权限绑定</p>
-              </div>
-              <button className="text-[10px] text-blue-400 uppercase font-black">新建角色</button>
-            </div>
-            <div className="space-y-3">
-              {[
-                { name: '超级管理员', desc: '全局读写、审批与策略配置' },
-                { name: '操作员', desc: '事件处置、工单执行与导出' },
-                { name: '审计员', desc: '只读访问与合规审计' },
-              ].map((role) => (
-                <div key={role.name} className="border border-[#242c3d] rounded-xl p-4 bg-[#0b0f19]/60">
-                  <div className="text-sm font-bold text-slate-200">{role.name}</div>
-                  <div className="text-[10px] text-slate-500 mt-1">{role.desc}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="xl:col-span-7 bg-[#161b26] border border-[#242c3d] rounded-2xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-bold text-white">权限配置</h2>
-                <p className="text-xs text-slate-500">按模块分配查看/新增/编辑/导出权限</p>
-              </div>
-              <button className="text-[10px] text-blue-400 uppercase font-black">保存权限</button>
-            </div>
-            <div className="space-y-3">
-              {[
-                { module: '供应链可视化', perms: ['查看', '导出'] },
-                { module: '风险量化分析', perms: ['查看', '编辑', '导出'] },
-                { module: '监测与预警', perms: ['查看', '编辑'] },
-              ].map((row) => (
-                <div key={row.module} className="flex items-center justify-between border border-[#242c3d] rounded-xl px-4 py-3 bg-[#0b0f19]/60">
-                  <span className="text-xs font-bold text-slate-200">{row.module}</span>
-                  <div className="flex gap-2">
-                    {row.perms.map((perm) => (
-                      <span key={perm} className="px-2 py-1 rounded-full text-[9px] font-black uppercase bg-blue-500/10 text-blue-300 border border-blue-500/20">
-                        {perm}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <div className="xl:col-span-7 bg-[#161b26] border border-[#242c3d] rounded-2xl p-6 space-y-4">
-            <div>
-              <h2 className="text-lg font-bold text-white">系统配置</h2>
-              <p className="text-xs text-slate-500">基础设置、安全策略与通知模板</p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[10px] text-slate-500 uppercase tracking-widest font-black mb-2">默认评估周期</label>
-                <input className="w-full rounded-xl bg-[#0f131d] border border-[#242c3d] px-3 py-2 text-sm text-slate-200" defaultValue="每 7 天" />
-              </div>
-              <div>
-                <label className="block text-[10px] text-slate-500 uppercase tracking-widest font-black mb-2">日志保留期限</label>
-                <input className="w-full rounded-xl bg-[#0f131d] border border-[#242c3d] px-3 py-2 text-sm text-slate-200" defaultValue="180 天" />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-[10px] text-slate-500 uppercase tracking-widest font-black mb-2">通知模板</label>
-                <textarea className="w-full rounded-xl bg-[#0f131d] border border-[#242c3d] px-3 py-2 text-sm text-slate-200" rows={3} defaultValue="[预警] {事件} 于 {地点} 触发 {级别} 风险，请及时处置。" />
-              </div>
-            </div>
-            <button className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest">保存系统设置</button>
-          </div>
-          <div className="xl:col-span-5 bg-[#161b26] border border-[#242c3d] rounded-2xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-lg font-bold text-white">日志管理</h2>
-                <p className="text-xs text-slate-500">审计与运维操作记录</p>
-              </div>
-              <button className="text-[10px] text-blue-400 uppercase font-black">导出日志</button>
-            </div>
-            <div className="space-y-3">
-              {[
-                { time: '2026-05-06 18:21', content: '管理员更新权限矩阵' },
-                { time: '2026-05-06 16:03', content: '同步策略调整为 15 分钟' },
-                { time: '2026-05-05 09:12', content: '新增角色：风险经理' },
-              ].map((log) => (
-                <div key={log.time} className="border border-[#242c3d] rounded-xl px-4 py-3 bg-[#0b0f19]/60">
-                  <div className="text-[10px] font-mono text-slate-500">{log.time}</div>
-                  <div className="text-xs text-slate-200 mt-1">{log.content}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+            {activeSection === 'profile' && <ProfilePanel onSave={() => saveAction('个人信息')} />}
+            {activeSection === 'roles' && <RolePanel selectedScope={selectedScope} toggleScope={toggleScope} />}
+            {activeSection === 'subscriptions' && <SubscriptionPanel />}
+            {activeSection === 'push' && <PushPanel quietHours={quietHours} setQuietHours={setQuietHours} forcePush={forcePush} setForcePush={setForcePush} onSave={() => saveAction('预警推送')} />}
+            {activeSection === 'alerts' && <AlertPanel />}
+            {activeSection === 'reports' && <ReportPanel />}
+            {activeSection === 'audit' && <AuditPanel />}
+            {activeSection === 'preferences' && <PreferencePanel scopeSummary={scopeSummary} onSave={() => saveAction('系统偏好')} />}
+          </main>
         </section>
       </div>
     </div>
   );
 };
+
+const paletteClasses = ['module-palette-1', 'module-palette-2', 'module-palette-3', 'module-palette-4', 'module-palette-5', 'module-palette-6'];
+
+function StatCard({ label, value, icon: Icon, index = 0 }: { label: string; value: number | string; icon: React.ElementType; index?: number }) {
+  const palette = paletteClasses[index % paletteClasses.length];
+  return (
+    <div className={`rounded-xl border border-slate-200 p-4 ${palette}`}>
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-bold text-slate-700">{label}</span>
+        <Icon className="h-4 w-4 text-slate-900" />
+      </div>
+      <div className="mt-2 text-2xl font-black text-slate-950">{value}</div>
+    </div>
+  );
+}
+
+function ProfilePanel({ onSave }: { onSave: () => void }) {
+  return (
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.7fr)]">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <PanelTitle icon={UserCircle2} title="基础信息" />
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <InputBox label="姓名" value={userInfo.name} />
+          <InputBox label="手机号" value={userInfo.phone} icon={Phone} />
+          <InputBox label="邮箱" value={userInfo.email} icon={Mail} />
+          <InputBox label="部门" value={userInfo.department} />
+          <InputBox label="岗位" value={userInfo.position} />
+          <InputBox label="企业名称" value={userInfo.company} icon={Building2} />
+        </div>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {roleTags.map((role) => (
+            <span key={role} className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-black text-slate-950">
+              {role}
+            </span>
+          ))}
+        </div>
+        <button type="button" onClick={onSave} className="mt-5 rounded-xl border border-blue-300 bg-blue-50 px-5 py-3 text-sm font-black text-slate-950 hover:bg-blue-100">
+          保存个人信息
+        </button>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <PanelTitle icon={Lock} title="账号安全" />
+        <div className="mt-5 space-y-3">
+          {[
+            ['修改密码', '可用'],
+            ['短信验证', '已开启'],
+            ['邮箱验证', '已开启'],
+            ['二次验证', '待开启'],
+            ['登录设备管理', '3 台设备'],
+            ['异地登录提醒', '已开启'],
+          ].map(([label, value]) => (
+            <InfoRow key={label} label={label} value={value} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function RolePanel({ selectedScope, toggleScope }: { selectedScope: string[]; toggleScope: (item: string) => void }) {
+  return (
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <PanelTitle icon={ShieldCheck} title="角色权限配置" />
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-xs text-slate-700">
+                <th className="px-4 py-3">模块</th>
+                <th className="px-4 py-3">管理员</th>
+                <th className="px-4 py-3">风控专员</th>
+                <th className="px-4 py-3">数据查看员</th>
+              </tr>
+            </thead>
+            <tbody>
+              {permissions.map((row) => (
+                <tr key={row.module} className="border-b border-slate-100">
+                  <td className="px-4 py-3 font-bold text-slate-950">{row.module}</td>
+                  <PermCell enabled={row.admin} />
+                  <PermCell enabled={row.operator} />
+                  <PermCell enabled={row.viewer} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <PanelTitle icon={MapPin} title="数据权限范围" />
+          <div className="mt-4 flex flex-wrap gap-2">
+            {scopeItems.map((item) => {
+              const checked = selectedScope.includes(item);
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => toggleScope(item)}
+                  className={cn('rounded-full border px-3 py-1.5 text-xs font-bold', checked ? 'border-blue-300 bg-blue-50 text-slate-950' : 'border-slate-200 bg-white text-slate-900')}
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <PanelTitle icon={Users} title="子账号管理" />
+          <div className="mt-4 space-y-3">
+            {subAccounts.map((account) => (
+              <div key={account.name} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="font-black text-slate-950">{account.name}</div>
+                  <span className="rounded-full border border-slate-200 bg-white px-2 py-1 text-[10px] font-black text-slate-950">{account.status}</span>
+                </div>
+                <div className="mt-2 text-xs text-slate-700">{account.role} / {account.scope}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function SubscriptionPanel() {
+  return (
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <PanelTitle icon={Radio} title="风险订阅与监控配置" />
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-4">
+          <SelectBox label="行业" value="物流 / 制造 / 大宗商品" />
+          <SelectBox label="区域" value="全球 / 港口 / 重点节点" />
+          <SelectBox label="风险类型" value="运输中断 / 价格波动" />
+          <SelectBox label="等级阈值" value="高 / 中 / 低" />
+        </div>
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[820px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-xs text-slate-700">
+                <th className="px-4 py-3">订阅名称</th>
+                <th className="px-4 py-3">行业</th>
+                <th className="px-4 py-3">区域</th>
+                <th className="px-4 py-3">监控对象</th>
+                <th className="px-4 py-3">等级</th>
+                <th className="px-4 py-3">状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {subscriptionRules.map((rule) => (
+                <tr key={rule.name} className="border-b border-slate-100">
+                  <td className="px-4 py-3 font-black text-slate-950">{rule.name}</td>
+                  <td className="px-4 py-3 text-slate-800">{rule.industry}</td>
+                  <td className="px-4 py-3 text-slate-800">{rule.region}</td>
+                  <td className="px-4 py-3 text-slate-800">{rule.target}</td>
+                  <td className="px-4 py-3"><LevelBadge level={rule.level} /></td>
+                  <td className="px-4 py-3 text-slate-800">{rule.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-4">
+        {['指定供应商', '港口', '航线', '原材料品类 / iBox / 大宗价格'].map((item) => (
+          <div key={item} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="text-sm font-black text-slate-950">{item}</div>
+            <div className="mt-2 text-xs text-slate-700">已纳入监控对象池</div>
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+function PushPanel({
+  quietHours,
+  setQuietHours,
+  forcePush,
+  setForcePush,
+  onSave,
+}: {
+  quietHours: boolean;
+  setQuietHours: (value: boolean) => void;
+  forcePush: boolean;
+  setForcePush: (value: boolean) => void;
+  onSave: () => void;
+}) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <PanelTitle icon={Bell} title="预警推送设置" />
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <OptionGroup title="推送方式" items={['平台站内消息', '邮箱', '短信', '企业微信 / 钉钉', 'API 回调']} />
+        <OptionGroup title="推送频率" items={['实时推送', '每日汇总', '每周简报']} />
+      </div>
+      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ToggleRow label="免打扰时段" value={quietHours} onChange={setQuietHours} />
+        <ToggleRow label="紧急预警强制推送" value={forcePush} onChange={setForcePush} />
+      </div>
+      <button type="button" onClick={onSave} className="mt-5 rounded-xl border border-blue-300 bg-blue-50 px-5 py-3 text-sm font-black text-slate-950 hover:bg-blue-100">
+        保存推送设置
+      </button>
+    </section>
+  );
+}
+
+function AlertPanel() {
+  return (
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <PanelTitle icon={ClipboardList} title="待处理预警" />
+        <div className="mt-4 space-y-3">
+          {pendingAlerts.map((alert) => (
+            <div key={alert.title} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="font-black text-slate-950">{alert.title}</div>
+                <LevelBadge level={alert.level} />
+              </div>
+              <div className="mt-2 text-xs text-slate-700">{alert.type} / {alert.route} / {alert.status}</div>
+              <div className="mt-3 flex gap-2">
+                {['标记已读', '处理', '忽略'].map((action) => (
+                  <button key={action} type="button" className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-blue-50">
+                    {action}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <PanelTitle icon={Mail} title="消息中心" />
+        <div className="mt-4 space-y-3">
+          {['系统公告', '平台更新', '风控政策通知'].map((item) => (
+            <InfoRow key={item} label={item} value="未读 2" />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function ReportPanel() {
+  return (
+    <div className="space-y-5">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {[
+          ['我的收藏', '风险事件 / 热点 3D 球体节点 / 供应商 / 航线'],
+          ['导出记录', '风险报告 / 韧性分析 / 风险台账'],
+          ['自定义看板', '全球风险球体 / 价格监控 / 热点排行'],
+        ].map(([title, desc]) => (
+          <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="text-base font-black text-slate-950">{title}</div>
+            <div className="mt-2 text-xs leading-5 text-slate-700">{desc}</div>
+          </div>
+        ))}
+      </section>
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <PanelTitle icon={FileText} title="导出记录" />
+        <SimpleTable rows={reports} columns={['name', 'type', 'time', 'status']} labels={['名称', '类型', '时间', '状态']} />
+      </section>
+    </div>
+  );
+}
+
+function AuditPanel() {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <PanelTitle icon={Database} title="操作日志与审计" />
+      <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-4">
+        <SelectBox label="时间" value="近 7 天" />
+        <SelectBox label="用户" value="全团队" />
+        <SelectBox label="操作类型" value="全部" />
+        <SelectBox label="结果" value="全部" />
+      </div>
+      <SimpleTable rows={auditLogs} columns={['time', 'user', 'action', 'module', 'result']} labels={['时间', '用户', '操作', '模块', '结果']} />
+    </section>
+  );
+}
+
+function PreferencePanel({ scopeSummary, onSave }: { scopeSummary: string; onSave: () => void }) {
+  return (
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <PanelTitle icon={Settings} title="系统偏好设置" />
+      <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <SelectBox label="界面主题" value="亮色" />
+        <SelectBox label="语言" value="简体中文" />
+        <SelectBox label="时间格式" value="YYYY-MM-DD HH:mm" />
+        <SelectBox label="默认展示区域 / 行业" value={scopeSummary || '全球 / 物流'} />
+        <SelectBox label="3D 球体配色" value="标准风险色" />
+        <SelectBox label="地图样式" value="浅色业务地图" />
+      </div>
+      <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="text-sm font-black text-slate-950">风险等级色彩映射</div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {['高风险：红色', '中风险：黄色', '低风险：绿色', '观察：蓝色'].map((item) => (
+            <span key={item} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-950">{item}</span>
+          ))}
+        </div>
+      </div>
+      <button type="button" onClick={onSave} className="mt-5 rounded-xl border border-blue-300 bg-blue-50 px-5 py-3 text-sm font-black text-slate-950 hover:bg-blue-100">
+        保存系统偏好
+      </button>
+    </section>
+  );
+}
+
+function PanelTitle({ icon: Icon, title }: { icon: React.ElementType; title: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <Icon className="h-5 w-5 text-slate-900" />
+      <h3 className="text-base font-black text-slate-950">{title}</h3>
+    </div>
+  );
+}
+
+function InputBox({ label, value, icon: Icon }: { label: string; value: string; icon?: React.ElementType }) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-xs font-black text-slate-800">{label}</span>
+      <div className="relative">
+        {Icon && <Icon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-700" />}
+        <input className={cn('w-full rounded-xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-950 outline-none focus:border-blue-300', Icon ? 'pl-10 pr-3' : 'px-3')} defaultValue={value} />
+      </div>
+    </label>
+  );
+}
+
+function SelectBox({ label, value }: { label: string; value: string }) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-xs font-black text-slate-800">{label}</span>
+      <select className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-bold text-slate-950 outline-none focus:border-blue-300" defaultValue={value}>
+        <option>{value}</option>
+      </select>
+    </label>
+  );
+}
+
+function InfoRow({ label, value }: { key?: React.Key; label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+      <span className="text-sm font-bold text-slate-800">{label}</span>
+      <span className="text-sm font-black text-slate-950">{value}</span>
+    </div>
+  );
+}
+
+function PermCell({ enabled }: { enabled: boolean }) {
+  return (
+    <td className="px-4 py-3">
+      <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs font-black', enabled ? 'border-emerald-200 bg-emerald-50 text-slate-950' : 'border-slate-200 bg-slate-50 text-slate-700')}>
+        {enabled ? <Check className="h-3 w-3" /> : null}
+        {enabled ? '允许' : '关闭'}
+      </span>
+    </td>
+  );
+}
+
+function LevelBadge({ level }: { level: string }) {
+  const tone = level === '高' ? 'border-red-200 bg-red-50' : level === '中' ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50';
+  return <span className={cn('rounded-full border px-2 py-1 text-xs font-black text-slate-950', tone)}>{level}</span>;
+}
+
+function OptionGroup({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+      <div className="text-sm font-black text-slate-950">{title}</div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {items.map((item) => (
+          <label key={item} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-950">
+            <input type="checkbox" defaultChecked className="h-3.5 w-3.5 accent-blue-600" />
+            {item}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (value: boolean) => void }) {
+  return (
+    <button type="button" onClick={() => onChange(!value)} className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-left">
+      <span className="text-sm font-black text-slate-950">{label}</span>
+      <span className={cn('rounded-full border px-3 py-1 text-xs font-black text-slate-950', value ? 'border-blue-200 bg-blue-50' : 'border-slate-200 bg-white')}>
+        {value ? '开启' : '关闭'}
+      </span>
+    </button>
+  );
+}
+
+function SimpleTable<T extends Record<string, string>>({ rows, columns, labels }: { rows: T[]; columns: Array<keyof T>; labels: string[] }) {
+  return (
+    <div className="mt-5 overflow-x-auto">
+      <table className="w-full min-w-[760px] text-left text-sm">
+        <thead>
+          <tr className="border-b border-slate-200 text-xs text-slate-700">
+            {labels.map((label) => (
+              <th key={label} className="px-4 py-3">{label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={index} className="border-b border-slate-100">
+              {columns.map((column) => (
+                <td key={String(column)} className="px-4 py-3 font-bold text-slate-900">{row[column]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

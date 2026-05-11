@@ -1,33 +1,44 @@
 import React from 'react';
-import { 
-  Shield, 
-  Map, 
-  BarChart3, 
-  Activity, 
-  ClipboardCheck, 
-  BookOpen, 
+import {
+  Shield,
+  Map,
+  Network,
+  BarChart3,
+  Activity,
+  ClipboardCheck,
+  BookOpen,
   Settings,
-  LogOut
+  LogOut,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { cn } from '../lib/utils';
 
-export type ViewType = 'HOME' | 'DASHBOARD' | 'ANALYSIS' | 'MONITORING' | 'ACTION' | 'KNOWLEDGE' | 'SETTINGS' | 'AUTH';
+export type ViewType =
+  | 'HOME'
+  | 'DASHBOARD'
+  | 'SUPPLY_NETWORK'
+  | 'ANALYSIS'
+  | 'MONITORING'
+  | 'HOTSPOTS'
+  | 'HOTSPOT_DETAIL'
+  | 'ACTION'
+  | 'KNOWLEDGE'
+  | 'SETTINGS'
+  | 'AUTH';
 
 interface SidebarProps {
   activeView: ViewType;
   onSetView: (view: ViewType) => void;
 }
 
-// Render a top horizontal navigation bar instead of a left sidebar
 export const Sidebar: React.FC<SidebarProps> = ({ activeView, onSetView }) => {
   const navItems = [
-    { id: 'DASHBOARD', label: '全域可视化', icon: Map },
+    { id: 'DASHBOARD', label: '风险提示', icon: Map },
+    { id: 'SUPPLY_NETWORK', label: '供应网络', icon: Network },
     { id: 'ANALYSIS', label: '风险量化', icon: BarChart3 },
     { id: 'MONITORING', label: '监测预警', icon: Activity },
     { id: 'ACTION', label: '风险处置', icon: ClipboardCheck },
     { id: 'KNOWLEDGE', label: '复盘知识库', icon: BookOpen },
-    { id: 'SETTINGS', label: '系统管理', icon: Settings },
+    { id: 'SETTINGS', label: '用户中心', icon: Settings },
   ];
 
   return (
@@ -41,7 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onSetView }) => {
               </div>
               <div>
                 <div className="text-white font-bold tracking-tighter uppercase text-sm">OMNIRISK</div>
-                <div className="text-slate-500 text-[10px] uppercase font-medium">供应链指挥中心</div>
+                <div className="text-slate-500 text-[10px] uppercase font-medium">供应链风险中心</div>
               </div>
             </div>
 

@@ -27,7 +27,7 @@ services:
       - db
     # no bind mount to preserve image node_modules
     ports:
-      - "3000:3000"
+      - "3001:3000"
     command: ["npm", "run", "start"]
 
   frontend:
@@ -35,6 +35,8 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
+    environment:
+      VITE_API_BASE_URL: http://localhost:3001/api
     volumes:
       - ./fronted/src:/app/src
       - ./fronted/public:/app/public
@@ -42,3 +44,9 @@ services:
     ports:
       - "5173:5173"
     command: ["npm", "run", "dev"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s

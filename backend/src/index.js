@@ -2,6 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import authRouter from './routes/auth.js';
 import usersRouter from './routes/users.js';
+import eventsRouter from './routes/events.js';
 import pool from './db.js';
 
 dotenv.config();
@@ -27,6 +28,7 @@ app.use((req, res, next) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/users', usersRouter);
+app.use('/api/events', eventsRouter);
 
 app.get('/health', async (_req, res) => {
   try {

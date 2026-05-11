@@ -379,22 +379,24 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
   const [activeSection, setActiveSection] = useState('hero');
   const shellRef = useRef<HTMLDivElement | null>(null);
 
-  const advantageCards = [
+const paletteClasses = ['module-palette-1', 'module-palette-2', 'module-palette-3', 'module-palette-4', 'module-palette-5', 'module-palette-6'];
+
+const advantageCards = [
     {
       title: '全域数据接入',
-      desc: '统一接入贸易、物流、天气、政策、舆情、港口、库存等多源异构数据，形成风险画像底座。'
+      desc: '多源数据统一接入。'
     },
     {
       title: '智能预警引擎',
-      desc: '将规则、模型与人工经验结合，对风险事件进行分级、归因、扩散预测与提前预警。'
+      desc: '提前识别风险信号。'
     },
     {
       title: '处置闭环联动',
-      desc: '从发现、研判、派单、协同到复盘，形成端到端闭环，减少告警噪声和响应时延。'
+      desc: '发现到复盘全闭环。'
     },
     {
       title: '决策看板可视化',
-      desc: '支持管理层、运营层、业务层多角色视图，展示风险态势、影响范围和处置进展。'
+      desc: '多角色看板各取所需。'
     },
   ];
 
@@ -423,21 +425,21 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
     {
       number: '01',
       title: '供应链全景态势',
-      desc: '把跨地区、跨组织、跨系统的数据统一到一个视图里，快速识别关键节点、薄弱环节和异常波动。',
+      desc: '统一看见关键节点与异常波动。',
       chips: ['全球供应网络', '节点热度', '风险路径'],
       image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80'
     },
     {
       number: '02',
       title: '风险识别与预判',
-      desc: '通过规则、模型与经验库协同运作，对异常事件进行前置识别和影响范围预判。',
+      desc: '提前识别事件，预判影响范围。',
       chips: ['规则引擎', '模型预判', '影响分析'],
       image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80'
     },
     {
       number: '03',
       title: '联动处置与复盘',
-      desc: '把告警、派单、协作、复盘串成闭环，让响应动作更快，管理动作更清晰。',
+      desc: '告警、派单、协作、复盘一条线。',
       chips: ['协同派单', '流程闭环', '知识沉淀'],
       image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80'
     },
@@ -529,9 +531,9 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="text-slate-200/80 hover:text-slate-50 transition-colors">搜索</button>
+            <button data-scroll="capabilities" data-label="能力总览" className="text-slate-200/80 hover:text-slate-50 transition-colors">搜索</button>
             <button onClick={onEnter} className="text-slate-200/80 hover:text-slate-50 transition-colors">登录</button>
-            <button className="bg-[#123b72] text-slate-50 px-3 py-1.5 rounded-md text-sm shadow-sm hover:shadow-lg hover:shadow-slate-900/20 transition-all">控制台</button>
+            <button data-view="DASHBOARD" data-label="控制台" className="bg-[#123b72] text-slate-50 px-3 py-1.5 rounded-md text-sm shadow-sm hover:shadow-lg hover:shadow-slate-900/20 transition-all">控制台</button>
           </div>
         </div>
       </header>
@@ -559,7 +561,7 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
             Page 02
           </motion.div>
           <motion.h2 variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.05, ease: 'easeOut' }} className="mt-3 text-2xl font-bold text-[#06223f]">产品方案</motion.h2>
-          <motion.p variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }} className="text-slate-600 mt-2 max-w-3xl">模块化、一体化的行业解决方案，覆盖识别、监测、预警、处置全流程。平台可以按业务场景组合部署，也可以按组织结构快速扩展到多区域、多子公司、多供应网络。</motion.p>
+          <motion.p variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }} className="text-slate-600 mt-2 max-w-3xl">识别、预警、处置一体化。</motion.p>
 
           <div className="mt-8 space-y-5">
             {solutionRows.map((item) => (
@@ -595,22 +597,25 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
               Page 03
             </div>
             <h3 className="text-2xl font-bold text-[#06223f]">平台优势</h3>
-            <p className="text-slate-600 max-w-3xl">围绕“看得见、判得准、推得快、管得住”构建平台能力，面向政企场景提供更高可信度、更强联动性和更低运维复杂度的风险预警体系。</p>
+            <p className="text-slate-600 max-w-3xl">看得见、判得准、推得快、管得住。</p>
           </motion.div>
 
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-            {advantageCards.map((card, index) => (
-              <motion.div key={card.title} variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }} transition={{ duration: 0.7, delay: index * 0.08, ease: 'easeOut' }} whileHover={{ scale: 1.01, y: -4 }} className="rounded-[28px] bg-sky-950/10 p-7 min-h-[240px] flex flex-col justify-between shadow-[0_12px_30px_rgba(15,23,42,0.04)]">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="text-sm font-semibold text-slate-400">0{index + 1}</div>
-                    <h4 className="mt-1 text-xl font-semibold text-[#08335f]">{card.title}</h4>
+            {advantageCards.map((card, index) => {
+              const palette = paletteClasses[index % paletteClasses.length];
+              return (
+                <motion.div key={card.title} variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.3 }} transition={{ duration: 0.7, delay: index * 0.08, ease: 'easeOut' }} whileHover={{ scale: 1.01, y: -4 }} className={`rounded-[28px] p-7 min-h-[240px] flex flex-col justify-between shadow-[0_12px_30px_rgba(15,23,42,0.04)] ${palette}`}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <div className="text-sm font-semibold text-slate-400">0{index + 1}</div>
+                      <h4 className="mt-1 text-xl font-semibold text-[#08335f]">{card.title}</h4>
+                    </div>
+                    <motion.div animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="w-10 h-10 rounded-full bg-[#0b4ea2]/12" />
                   </div>
-                  <motion.div animate={{ scale: [1, 1.12, 1] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="w-10 h-10 rounded-full bg-[#0b4ea2]/12" />
-                </div>
-                <p className="mt-4 text-sm leading-7 text-slate-600">{card.desc}</p>
-              </motion.div>
-            ))}
+                  <p className="mt-4 text-sm leading-7 text-slate-600">{card.desc}</p>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -627,15 +632,15 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
               <motion.div whileHover={{ y: -4 }} className="p-6 rounded-[26px] bg-[#0c1f37]/78 min-h-[240px] flex flex-col justify-between shadow-[0_12px_30px_rgba(15,23,42,0.16)]">
                 <div className="text-lg font-semibold text-slate-100">多源数据融合</div>
-              <div className="text-sm text-slate-300 mt-2 leading-7">集成贸易、天气、舆情、物流等异构数据，标准化入库，并通过实体解析与关系建模形成供应链知识底座。</div>
+              <div className="text-sm text-slate-300 mt-2 leading-7">贸易、天气、舆情、物流统一入库。</div>
               </motion.div>
               <motion.div whileHover={{ y: -4 }} className="p-6 rounded-[26px] bg-[#0c1f37]/78 min-h-[240px] flex flex-col justify-between shadow-[0_12px_30px_rgba(15,23,42,0.16)]">
                 <div className="text-lg font-semibold text-slate-100">智能预警引擎</div>
-              <div className="text-sm text-slate-300 mt-2 leading-7">基于模型的事件预测与分级预警，支持自定义规则、阈值联动、影响范围估算与风险传播模拟。</div>
+              <div className="text-sm text-slate-300 mt-2 leading-7">模型预测，分级预警。</div>
               </motion.div>
               <motion.div whileHover={{ y: -4 }} className="p-6 rounded-[26px] bg-[#0c1f37]/78 min-h-[240px] flex flex-col justify-between shadow-[0_12px_30px_rgba(15,23,42,0.16)]">
               <div className="text-lg font-semibold text-slate-100">可视化决策大屏</div>
-              <div className="text-sm text-slate-300 mt-2 leading-7">面向管理层与运营的可视化监控与处置看板，支持多维钻取、态势总览与专题分析。</div>
+              <div className="text-sm text-slate-300 mt-2 leading-7">态势总览，钻取分析。</div>
               </motion.div>
           </div>
         </div>
@@ -671,7 +676,7 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
             Page 06
           </motion.div>
           <motion.h3 variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.05, ease: 'easeOut' }} className="mt-3 text-2xl font-bold text-slate-100">实时预警摘要</motion.h3>
-          <motion.p variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }} className="text-slate-300 mt-2 max-w-3xl">这里改成事件摘要和处置进度，不再重复展示地图，避免首页内容看起来像同一个区域被画了多次。</motion.p>
+          <motion.p variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }} className="text-slate-300 mt-2 max-w-3xl">关键事件、影响范围、处置进度。</motion.p>
           <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
             {[
               { title: '南海航线拥堵', desc: '船队排队延长，已触发二级预警。', tone: 'text-red-300' },
@@ -696,12 +701,12 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
             Page 07
           </motion.div>
           <motion.h3 variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.05, ease: 'easeOut' }} className="text-2xl font-bold text-[#06223f]">行业场景</motion.h3>
-          <motion.p variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }} className="text-slate-600 mt-2 max-w-3xl">围绕不同行业的供应链结构与风险特征，提供可配置的模型策略、预警模板与管理闭环，帮助企业快速复制成功经验。</motion.p>
+          <motion.p variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }} className="text-slate-600 mt-2 max-w-3xl">按行业快速套用风险策略。</motion.p>
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {['制造业','零售与分销','能源与化工'].map((c, index)=> (
               <motion.div key={c} whileHover={{ y: -4 }} className="rounded-[24px] bg-[#0c1f37]/78 p-5 hover:shadow-lg transition-shadow shadow-[0_12px_30px_rgba(15,23,42,0.16)]">
                 <div className="font-semibold text-slate-100">{c}</div>
-                <div className="text-sm text-slate-300 mt-2 leading-7">真实案例摘要：事件、应对与效果。通过沉淀行业知识和策略模板，平台可将经验快速复制到同类组织和子公司。</div>
+                <div className="text-sm text-slate-300 mt-2 leading-7">事件、应对与效果摘要。</div>
                 <div className="mt-4 text-xs text-slate-400">案例编号 {index + 1}</div>
               </motion.div>
             ))}
@@ -718,7 +723,7 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
             Page 08
           </motion.div>
           <motion.h3 variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.05, ease: 'easeOut' }} className="text-2xl font-bold text-slate-100">数据可视化亮点</motion.h3>
-          <motion.p variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }} className="text-slate-300 mt-2 max-w-3xl">通过图、表、地图、关系网络和时间轴多种表达方式，将复杂供应网络和风险变化讲清楚，支撑管理层快速判断与调度。</motion.p>
+          <motion.p variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }} className="text-slate-300 mt-2 max-w-3xl">图表、地图、关系网络一屏联动。</motion.p>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
             <motion.div whileHover={{ y: -4 }} className="rounded-[24px] overflow-hidden bg-[#0c1f37]/78 p-4 shadow-[0_12px_30px_rgba(15,23,42,0.16)]">
               <div className="h-40 bg-gradient-to-r from-[#0b2747] to-[#083055] rounded-lg" />
@@ -742,7 +747,7 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
         <div className="relative z-10 max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
           <motion.div variants={pageFadeIn} initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.28 }} transition={{ duration: 0.7, ease: 'easeOut' }}>
             <h3 className="text-2xl font-bold text-slate-100">安全合规与部署方式</h3>
-            <p className="text-slate-300 mt-3 leading-7">面向政企场景，平台支持私有化部署、专有云或混合云模式，提供精细权限、审计日志、数据脱敏与统一身份认证，满足复杂组织结构下的治理要求。</p>
+            <p className="text-slate-300 mt-3 leading-7">私有化、专有云、混合云灵活部署。</p>
             <ul className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
               {complianceItems.map((item) => (
                 <li key={item} className="rounded-lg border border-[#2a4d77]/18 bg-[#0c1f37]/78 px-4 py-3 text-sm text-slate-200">{item}</li>
@@ -753,7 +758,7 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
             <motion.div animate={{ opacity: [0.35, 0.7, 0.35], x: [0, 10, 0] }} transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }} className="absolute -right-8 -top-8 h-36 w-36 rounded-full bg-sky-200/20 blur-2xl" />
             <div className="text-sm uppercase tracking-[0.25em] text-slate-300">Deployment Model</div>
             <div className="mt-3 text-2xl font-semibold">从总部到分支机构统一管控</div>
-            <div className="mt-4 text-sm leading-7 text-slate-200">支持多组织层级、多角色授权、多区域接入，既可以统一看板展示集团风险，也可以按区域/业务线独立配置告警阈值和处置流程。</div>
+            <div className="mt-4 text-sm leading-7 text-slate-200">多组织、多角色、多区域统一管控。</div>
             <div className="mt-6 grid grid-cols-2 gap-4">
               <div className="rounded-2xl bg-slate-100/10 border border-slate-200/10 p-4">
                 <div className="text-2xl font-bold">3</div>
@@ -824,7 +829,7 @@ export const LandingView: React.FC<{ onEnter?: () => void }> = ({ onEnter }) => 
               <motion.div key={item.name} whileHover={{ y: -4 }} className="rounded-[24px] bg-[#0c1f37]/78 p-6 hover:shadow-lg transition-shadow shadow-[0_12px_30px_rgba(15,23,42,0.16)]">
                 <div className="text-sm text-[#8aa5d2]">{item.name}</div>
                 <div className="mt-2 text-lg font-semibold text-slate-100">{item.result}</div>
-                <div className="mt-3 text-sm leading-7 text-slate-300">通过统一数据、统一模型、统一看板和统一闭环，实现风险治理能力的结构化升级。</div>
+                <div className="mt-3 text-sm leading-7 text-slate-300">统一数据、模型、看板与闭环。</div>
               </motion.div>
             ))}
           </div>

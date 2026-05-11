@@ -68,7 +68,7 @@ export default function HeroBanner() {
             Global Supply Risk Command
           </motion.div>
           <motion.h1 initial={{ y: 18, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.85 }} className="mt-5 text-4xl lg:text-6xl font-semibold leading-tight">供应链风险预警平台</motion.h1>
-          <motion.p initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.12, duration: 0.8 }} className="mt-5 max-w-xl text-base leading-8 text-slate-200">实时洞察全球设施、航线、供应商和外部事件，用动态地图、预警流和处置闭环保障供应链连续性。</motion.p>
+          <motion.p initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.12, duration: 0.8 }} className="mt-5 max-w-xl text-base leading-8 text-slate-200">看见风险，快速预警，闭环处置。</motion.p>
 
           <div className="mt-7 flex flex-wrap gap-3">
             <motion.a whileHover={{ scale: 1.03, y: -2 }} className="px-5 py-3 rounded-md bg-sky-500 text-slate-950 font-semibold shadow-[0_18px_45px_rgba(14,165,233,0.28)]">立即体验</motion.a>
@@ -92,20 +92,16 @@ export default function HeroBanner() {
 
         <motion.div initial={{ opacity: 0, x: 32 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.12 }} className="ml-auto hidden lg:block w-[460px]">
           <div className="relative">
-            <motion.div
-              animate={{ y: [0, -16, 0], rotate: [0, -2, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+            <div
               className="absolute -right-10 -top-16 h-32 w-48 overflow-hidden rounded-3xl border border-white/18 shadow-2xl"
             >
               <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80" alt="" className="h-full w-full object-cover" />
-            </motion.div>
-            <motion.div
-              animate={{ y: [0, 18, 0], rotate: [0, 2, 0] }}
-              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+            </div>
+            <div
               className="absolute -bottom-14 -left-12 h-28 w-44 overflow-hidden rounded-3xl border border-white/18 shadow-2xl"
             >
               <img src="https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=700&q=80" alt="" className="h-full w-full object-cover" />
-            </motion.div>
+            </div>
 
           <div className="hero-console relative rounded-2xl border border-white/12 bg-[#06101f]/72 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.35)] backdrop-blur-xl">
             <div className="flex items-center justify-between">
@@ -126,10 +122,10 @@ export default function HeroBanner() {
 
             <div className="mt-4 space-y-2">
               {alertItems.map((item, index) => (
-                <motion.div key={item.label} animate={{ x: [0, 4, 0] }} transition={{ duration: 3.6, delay: index * 0.4, repeat: Infinity, ease: 'easeInOut' }} className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/35 px-3 py-2">
+                <div key={item.label} className="flex items-center justify-between rounded-xl border border-white/10 bg-slate-950/35 px-3 py-2">
                   <span className="text-xs text-slate-300">{item.label}</span>
                   <span className={`text-[10px] font-black ${item.tone}`}>{item.value}</span>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -138,7 +134,7 @@ export default function HeroBanner() {
       </div>
 
       <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20">
-        <div className="h-1 w-24 rounded-full bg-sky-300/50 animate-pulse" />
+        <div className="h-1 w-24 rounded-full bg-sky-300/50" />
       </div>
     </div>
   )
